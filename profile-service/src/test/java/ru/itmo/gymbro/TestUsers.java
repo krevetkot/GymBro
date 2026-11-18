@@ -3,6 +3,7 @@ package ru.itmo.gymbro;
 import ru.itmo.gymbro.identity.api.Role;
 import ru.itmo.gymbro.identity.api.UserDirectory;
 import ru.itmo.gymbro.identity.api.UserSnapshot;
+import ru.itmo.gymbro.shared.api.DependencyUnavailableException;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 
 import java.util.Map;
@@ -15,6 +16,18 @@ public class TestUsers implements UserDirectory {
 
     private final AtomicLong ids = new AtomicLong(1_000);
     private final Map<Long, UserSnapshot> users = new ConcurrentHashMap<>();
+    private volatile boolean unavailable;
+
+    /** Имитирует недоступный identity: любой вызов отвечает так же, как RemoteCalls при 5xx или открытом автомате. */
+    public void setUnavailable(boolean unavailable) {
+        this.unavailable = unavailable;
+    }
+
+    private void requireAvailable() {
+        if (unavailable) {
+            throw new DependencyUnavailableException("Сервис пользователей временно недоступен");
+        }
+    }
 
     public long active() {
         return add(true, Role.USER);
@@ -50,6 +63,7 @@ public class TestUsers implements UserDirectory {
 
     @Override
     public UserSnapshot getSnapshot(long id) {
+        requireAvailable();
         UserSnapshot user = users.get(id);
         if (user == null) {
             throw new NotFoundException("Пользователь не найден");
@@ -59,16 +73,9 @@ public class TestUsers implements UserDirectory {
 
     @Override
     public Set<Long> trainerIds(Set<Long> ids) {
+        requireAvailable();
         return ids.stream()
                 .filter(id -> users.containsKey(id) && users.get(id).isTrainer())
-                .collect(Collectors.toUnmodifiableSet());
-    }
-
-    @Override
-    public Set<Long> bannedUserIds() {
-        return users.values().stream()
-                .filter(user -> !user.active())
-                .map(UserSnapshot::id)
                 .collect(Collectors.toUnmodifiableSet());
     }
 

@@ -14,9 +14,6 @@ public interface IdentityClient {
     @GetMapping("/internal/v1/users/{id}")
     UserSnapshot getSnapshot(@PathVariable("id") long id);
 
-    @GetMapping("/internal/v1/users/banned-ids")
-    Set<Long> bannedUserIds();
-
     @GetMapping("/internal/v1/users/trainer-ids")
     Set<Long> trainerIds(@RequestParam("ids") Set<Long> ids);
 }

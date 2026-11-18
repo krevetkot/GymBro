@@ -3,8 +3,7 @@ package ru.itmo.gymbro.profile.api;
 import java.util.List;
 
 /**
- * Анкета кандидата для ленты. {@code trainer} есть только у тренеров с подтверждённым сертификатом;
- * если identity недоступен, тренеры в ленте не отмечаются.
+ * Анкета кандидата для ленты. {@code trainer} есть только у тренеров с подтверждённым сертификатом.
  */
 public record ProfileSnapshot(long userId, String name, int age, String about,
                               List<Long> sportIds, List<Long> gymIds, TrainerSnapshot trainer) {

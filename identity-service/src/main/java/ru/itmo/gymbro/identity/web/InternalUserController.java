@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import ru.itmo.gymbro.identity.api.UserDirectory;
 import ru.itmo.gymbro.identity.api.UserSnapshot;
@@ -28,14 +29,14 @@ class InternalUserController {
         return users.getSnapshot(id);
     }
 
-    @GetMapping("/banned-ids")
-    Mono<Set<Long>> bannedUserIds() {
-        return users.bannedUserIds();
+    @GetMapping("/active-ids")
+    Flux<Long> activeUserIds(@RequestParam(defaultValue = "") @Size(max = 50) Set<@Positive Long> ids) {
+        return users.activeUserIds(ids);
     }
 
     /** Для ленты: кто из кандидатов на странице — тренер. Не больше 50 идентификаторов, как и размер страницы. */
     @GetMapping("/trainer-ids")
-    Mono<Set<Long>> trainerIds(@RequestParam(defaultValue = "") @Size(max = 50) Set<@Positive Long> ids) {
+    Flux<Long> trainerIds(@RequestParam(defaultValue = "") @Size(max = 50) Set<@Positive Long> ids) {
         return users.trainerIds(ids);
     }
 }

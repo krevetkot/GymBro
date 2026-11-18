@@ -20,8 +20,8 @@ public interface ProfileUseCases {
     public UserProfile changeMyHourlyRate(Integer hourlyRate);
 
     /**
-     * Подтверждён ли сертификат владельца анкеты (роль TRAINER в identity). Если identity недоступен,
-     * возвращается {@code null}: анкету всё равно можно показать, но без блока тренера.
+     * Подтверждён ли сертификат владельца анкеты (роль TRAINER в identity).
+     * Если identity недоступен, бросает {@code DependencyUnavailableException} — ответ 503.
      */
-    public Boolean isVerifiedTrainer(long userId);
+    public boolean isVerifiedTrainer(long userId);
 }

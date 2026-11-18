@@ -121,4 +121,18 @@ class InternalProfileApiIntegrationTest extends AbstractIntegrationTest {
                 .containsExactly(1800);
         assertThat(JsonPath.<List<Object>>read(json, "$.items[?(@.userId == " + plain + ")].trainer")).isEmpty();
     }
+
+    @Test
+    @DisplayName("Identity недоступен — кандидаты в ленту отвечают 503, а не теряют отметку тренера")
+    void identityUnavailableGivesServiceUnavailable() throws Exception {
+        long viewer = userWithProfile("viewer");
+        userWithProfile("candidate");
+        testUsers.setUnavailable(true);
+        try {
+            mvc.perform(get(FEED).param("viewerUserId", String.valueOf(viewer)).param("size", "50"))
+                    .andExpect(status().isServiceUnavailable());
+        } finally {
+            testUsers.setUnavailable(false);
+        }
+    }
 }

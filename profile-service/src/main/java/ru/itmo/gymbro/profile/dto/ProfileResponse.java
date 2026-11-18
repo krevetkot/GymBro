@@ -25,7 +25,7 @@ public class ProfileResponse {
     /**
      * @param verifiedTrainer подтверждён ли сертификат владельца; блок тренера показывается только при {@code true}
      */
-    public static ProfileResponse from(UserProfile profile, Boolean verifiedTrainer) {
+    public static ProfileResponse from(UserProfile profile, boolean verifiedTrainer) {
         return new ProfileResponse(
                 profile.getUserId(),
                 profile.getName(),
@@ -40,6 +40,6 @@ public class ProfileResponse {
                         .sorted()
                         .toList(),
                 profile.getUpdatedAt(),
-                Boolean.TRUE.equals(verifiedTrainer) ? new TrainerInfo(true, profile.getHourlyRate()) : null);
+                verifiedTrainer ? new TrainerInfo(true, profile.getHourlyRate()) : null);
     }
 }

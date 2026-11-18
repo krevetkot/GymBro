@@ -58,14 +58,6 @@ public class TestUsers implements UserDirectory {
         return user;
     }
 
-    @Override
-    public Mono<Set<Long>> bannedUserIds() {
-        return Mono.just(users.values().stream()
-                .filter(user -> !user.active())
-                .map(UserSnapshot::id)
-                .collect(Collectors.toUnmodifiableSet()));
-    }
-
     private long add(boolean active, Role role) {
         long id = ids.incrementAndGet();
         users.put(id, new UserSnapshot(id, active, role));

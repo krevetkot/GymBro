@@ -89,14 +89,6 @@ class RemoteUserDirectoryTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @DisplayName("Список недоступных пользователей читается из ответа identity")
-    void readsBannedIds() {
-        IDENTITY.stubFor(get(urlEqualTo("/internal/v1/users/banned-ids")).willReturn(okJson("[3,5]")));
-
-        assertThat(directory.bannedUserIds()).containsExactlyInAnyOrder(3L, 5L);
-    }
-
-    @Test
     @DisplayName("Тренеры среди кандидатов читаются одним запросом; пустой список — без запроса")
     void readsTrainerIds() {
         IDENTITY.stubFor(get(urlEqualTo("/internal/v1/users/trainer-ids?ids=3")).willReturn(okJson("[3]")));

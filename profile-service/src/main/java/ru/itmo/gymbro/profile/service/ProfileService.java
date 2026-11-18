@@ -17,7 +17,6 @@ import ru.itmo.gymbro.profile.model.UserProfile;
 import ru.itmo.gymbro.profile.model.UserSport;
 import ru.itmo.gymbro.profile.repository.UserProfileRepository;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
-import ru.itmo.gymbro.shared.api.DependencyUnavailableException;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 
 import java.time.LocalDate;
@@ -93,13 +92,11 @@ class ProfileService implements ProfileUseCases, ProfileDirectory {
     }
 
     @Override
-    public Boolean isVerifiedTrainer(long userId) {
+    public boolean isVerifiedTrainer(long userId) {
         try {
             return users.getSnapshot(userId).isTrainer();
         } catch (NotFoundException exception) {
             return false;
-        } catch (DependencyUnavailableException exception) {
-            return null;
         }
     }
 
@@ -131,11 +128,7 @@ class ProfileService implements ProfileUseCases, ProfileDirectory {
         if (page.isEmpty()) {
             return Set.of();
         }
-        try {
-            return users.trainerIds(page.stream().map(UserProfile::getUserId).collect(Collectors.toSet()));
-        } catch (DependencyUnavailableException exception) {
-            return Set.of();
-        }
+        return users.trainerIds(page.stream().map(UserProfile::getUserId).collect(Collectors.toSet()));
     }
 
     private UserProfile lockMyProfile() {

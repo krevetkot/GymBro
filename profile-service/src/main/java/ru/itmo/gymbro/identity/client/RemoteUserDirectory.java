@@ -23,11 +23,6 @@ class RemoteUserDirectory implements UserDirectory {
     }
 
     @Override
-    public Set<Long> bannedUserIds() {
-        return call(SERVICE, "Список недоступных пользователей не найден", client::bannedUserIds);
-    }
-
-    @Override
     public Set<Long> trainerIds(Set<Long> ids) {
         if (ids.isEmpty()) {
             return Set.of();

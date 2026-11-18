@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import ru.itmo.gymbro.identity.api.UserDirectory;
 import ru.itmo.gymbro.identity.api.UserSnapshot;
@@ -23,7 +24,6 @@ import ru.itmo.gymbro.shared.api.UnauthorizedException;
 import ru.itmo.gymbro.shared.persistence.BlockingJpa;
 
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -104,18 +104,21 @@ class UserService implements UserUseCases, UserDirectory, CurrentUserAccess {
     }
 
     @Override
-    public Mono<Set<Long>> bannedUserIds() {
-        return jpa.read(() -> Set.copyOf(users.findBannedIds()));
+    public Flux<Long> activeUserIds(Set<Long> ids) {
+        if (ids.isEmpty()) {
+            return Flux.empty();
+        }
+        return jpa.read(() -> users.findActiveIds(ids)).flatMapMany(Flux::fromIterable);
     }
 
     @Override
-    public Mono<Set<Long>> trainerIds(Set<Long> ids) {
+    public Flux<Long> trainerIds(Set<Long> ids) {
         if (ids.isEmpty()) {
-            return Mono.just(Set.of());
+            return Flux.empty();
         }
-        return jpa.read(() -> users.findAllByIdInAndRoleAndDeletedFalse(ids, Role.TRAINER).stream()
-                .map(User::getId)
-                .collect(Collectors.toUnmodifiableSet()));
+        return jpa.read(() -> users.findAllByIdInAndRoleAndDeletedFalse(ids, Role.TRAINER))
+                .flatMapMany(Flux::fromIterable)
+                .map(User::getId);
     }
 
     @Override

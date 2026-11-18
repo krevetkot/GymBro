@@ -113,6 +113,19 @@ class TrainerProfileIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @DisplayName("Identity недоступен — анкета отвечает 503, а не скрывает блок тренера")
+    void identityUnavailableGivesServiceUnavailable() throws Exception {
+        testUsers.setUnavailable(true);
+        try {
+            mvc.perform(get("/api/v1/profiles/" + trainerId).header(HttpHeaders.AUTHORIZATION, TestTokens.bearer(viewerId)))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.detail").value("Сервис пользователей временно недоступен"));
+        } finally {
+            testUsers.setUnavailable(false);
+        }
+    }
+
+    @Test
     @DisplayName("Тренер без анкеты — 404, без токена — 401")
     void requiresProfileAndToken() throws Exception {
         setRate(testUsers.trainer(), "1500").andExpect(status().isNotFound());

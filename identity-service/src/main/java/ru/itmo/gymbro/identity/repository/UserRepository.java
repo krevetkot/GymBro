@@ -25,6 +25,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     public List<User> findAllByIdInAndRoleAndDeletedFalse(Collection<Long> ids, Role role);
 
-    @Query(value = "SELECT id FROM users WHERE status = 'BANNED' OR deleted", nativeQuery = true)
-    public List<Long> findBannedIds();
+    @Query(value = "SELECT id FROM users WHERE id IN (:ids) AND status = 'ACTIVE' AND NOT deleted", nativeQuery = true)
+    public List<Long> findActiveIds(Collection<Long> ids);
 }
