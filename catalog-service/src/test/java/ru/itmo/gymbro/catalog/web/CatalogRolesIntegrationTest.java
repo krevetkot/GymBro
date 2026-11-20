@@ -23,10 +23,6 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Ролевая модель каталога: справочник меняет и заявки на залы рассматривает только ADMIN,
- * подать заявку может любой пользователь. Тренер в каталоге прав администратора не получает.
- */
 class CatalogRolesIntegrationTest extends AbstractIntegrationTest {
 
     private static final String REQUESTS = "/api/v1/gym-requests";

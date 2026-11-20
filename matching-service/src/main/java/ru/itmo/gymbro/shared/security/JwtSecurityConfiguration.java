@@ -18,10 +18,6 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
-/**
- * Сервис проверяет JWT, выпущенный identity-service, тем же общим секретом.
- * Без токена доступны только межсервисные эндпоинты, health и Swagger.
- */
 @Configuration
 public class JwtSecurityConfiguration {
 

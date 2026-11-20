@@ -34,7 +34,6 @@ public class TestUsers implements UserDirectory {
         users.put(id, new UserSnapshot(id, false, user.role()));
     }
 
-    /** Меняет роль в identity. Новые токены получат её, уже выданные — сохраняют прежнюю. */
     public void changeRole(long id, Role role) {
         UserSnapshot user = snapshot(id);
         users.put(id, new UserSnapshot(id, user.active(), role));

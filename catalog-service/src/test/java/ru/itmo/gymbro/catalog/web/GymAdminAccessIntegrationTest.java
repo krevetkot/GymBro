@@ -62,7 +62,6 @@ class GymAdminAccessIntegrationTest extends AbstractIntegrationTest {
         return change(operation, userId, null);
     }
 
-    /** {@code role} задаёт роль в токене явно — для «админского» токена несуществующего пользователя. */
     private WebTestClient.ResponseSpec change(String operation, Long userId, String role) {
         String path = "/api/v1/gyms/" + gymId;
         WebTestClient.RequestHeadersSpec<?> request = operation.equals("delete")

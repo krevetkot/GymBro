@@ -59,11 +59,6 @@ class CertificateService implements CertificateUseCases {
                 : certificates.findAllByStatus(status, newestFirst(pageable))));
     }
 
-    /**
-     * Транзакция: сертификат блокируется ({@code SELECT ... FOR UPDATE}), получает статус APPROVED,
-     * автор получает роль TRAINER — всё или ничего. Без неё роль могла бы смениться без одобренного
-     * сертификата, а два администратора — одобрить один сертификат дважды.
-     */
     @Override
     public Mono<Certificate> approve(long certificateId) {
         return access.requireAdmin().flatMap(adminId -> jpa.write(() -> {

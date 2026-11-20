@@ -34,7 +34,6 @@ class InternalUserController {
         return users.activeUserIds(ids);
     }
 
-    /** Для ленты: кто из кандидатов на странице — тренер. Не больше 50 идентификаторов, как и размер страницы. */
     @GetMapping("/trainer-ids")
     Flux<Long> trainerIds(@RequestParam(defaultValue = "") @Size(max = 50) Set<@Positive Long> ids) {
         return users.trainerIds(ids);

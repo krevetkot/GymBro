@@ -22,7 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class MatchingSecurityIntegrationTest extends AbstractIntegrationTest {
 
-
     @Autowired
     private WebApplicationContext context;
 

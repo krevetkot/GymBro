@@ -123,7 +123,6 @@ class ProfileService implements ProfileUseCases, ProfileDirectory {
         return new FeedCandidates(candidates, page, size, found.hasNext());
     }
 
-    /** Один запрос к identity на страницу ленты; при его недоступности лента показывается без отметок тренеров. */
     private Set<Long> trainersAmong(List<UserProfile> page) {
         if (page.isEmpty()) {
             return Set.of();

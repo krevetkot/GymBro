@@ -16,12 +16,7 @@ public interface ProfileUseCases {
 
     public UserProfile replaceMyGyms(List<Long> gymIds);
 
-    /** Указать или убрать ({@code null}) цену часа занятия. Только для тренера. */
     public UserProfile changeMyHourlyRate(Integer hourlyRate);
 
-    /**
-     * Подтверждён ли сертификат владельца анкеты (роль TRAINER в identity).
-     * Если identity недоступен, бросает {@code DependencyUnavailableException} — ответ 503.
-     */
     public boolean isVerifiedTrainer(long userId);
 }

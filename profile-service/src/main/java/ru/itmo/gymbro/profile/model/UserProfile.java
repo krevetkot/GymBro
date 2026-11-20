@@ -75,7 +75,6 @@ public class UserProfile {
     @JoinColumn(name = "profile_id", nullable = false)
     private Set<UserGym> gyms;
 
-    /** Цена часа занятия в рублях; указывает только тренер, у остальных — null. */
     @Positive
     @Max(MAX_HOURLY_RATE)
     private Integer hourlyRate;

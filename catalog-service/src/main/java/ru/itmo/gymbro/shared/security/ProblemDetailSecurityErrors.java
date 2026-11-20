@@ -16,10 +16,6 @@ import org.springframework.web.reactive.result.view.ViewResolver;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-/**
- * Отказы Spring Security (нет токена, токен недействителен, не хватает прав) отдаются
- * тем же {@link ProblemDetail}, что и остальные ошибки API.
- */
 class ProblemDetailSecurityErrors implements ServerAuthenticationEntryPoint, ServerAccessDeniedHandler {
 
     private final ServerResponse.Context context;

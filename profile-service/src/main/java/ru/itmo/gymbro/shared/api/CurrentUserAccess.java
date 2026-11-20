@@ -6,7 +6,6 @@ public interface CurrentUserAccess {
 
     public long requireAdmin();
 
-    /** Активный пользователь с ролью TRAINER, то есть с одобренным сертификатом. */
     public long requireTrainer();
 }
 

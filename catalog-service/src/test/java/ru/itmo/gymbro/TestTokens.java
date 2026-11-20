@@ -15,10 +15,6 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
-/**
- * Выпускает JWT так же, как identity-service, но тестовым секретом. Роль в токене берётся из
- * {@link TestUsers} — как identity кладёт в токен роль пользователя на момент входа.
- */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TestTokens {
 
@@ -35,21 +31,15 @@ public final class TestTokens {
         return bearer(userId, ROLES.getOrDefault(userId, "USER"));
     }
 
-    /** Токен с явно указанной ролью: например, выданный до того, как роль сменили. */
     public static String bearer(long userId, String role) {
         return bearer(Long.toString(userId), role);
     }
 
-    /** Подписанный токен с произвольным {@code sub}; роль — как у пользователя с таким id, иначе USER. */
     public static String bearer(String subject) {
         String role = subject.matches("[1-9][0-9]{0,17}") ? ROLES.getOrDefault(Long.parseLong(subject), "USER") : "USER";
         return bearer(subject, role);
     }
 
-    /**
-     * Подписанный токен с произвольными {@code sub} и ролью: например, «админский» токен с несуществующим
-     * или некорректным субъектом — фильтр по роли его пропустит, а сервис должен отказать (401).
-     */
     public static String bearer(String subject, String role) {
         return "Bearer " + token(SECRET, ISSUER, subject, role, Instant.now(), Instant.now().plusSeconds(3600));
     }

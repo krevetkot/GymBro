@@ -149,7 +149,6 @@ class UserService implements UserUseCases, UserDirectory, CurrentUserAccess {
                         : Mono.error(new ForbiddenException("Пользователь заблокирован")));
     }
 
-    /** Роль TRAINER выдаётся только одобрением сертификата, напрямую её назначить нельзя. */
     private static void requireAssignable(Role role) {
         if (role == Role.TRAINER) {
             throw new IllegalArgumentException("Роль TRAINER выдаётся только через одобренный сертификат");

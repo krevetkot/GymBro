@@ -22,9 +22,6 @@ public class ProfileResponse {
     private final Instant updatedAt;
     private final TrainerInfo trainer;
 
-    /**
-     * @param verifiedTrainer подтверждён ли сертификат владельца; блок тренера показывается только при {@code true}
-     */
     public static ProfileResponse from(UserProfile profile, boolean verifiedTrainer) {
         return new ProfileResponse(
                 profile.getUserId(),

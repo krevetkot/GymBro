@@ -18,11 +18,6 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 
-/**
- * Каталог проверяет JWT, выпущенный identity-service, тем же общим секретом.
- * Справочник видов спорта и залов читается без токена, меняет его только ADMIN;
- * заявки на залы рассматривает ADMIN, подаёт — любой пользователь с токеном.
- */
 @Configuration
 public class JwtSecurityConfiguration {
 
@@ -49,7 +44,6 @@ public class JwtSecurityConfiguration {
         return decoder;
     }
 
-    /** Claim {@code role} из токена превращается в authority {@code ROLE_<роль>} для {@code hasRole(...)}. */
     static JwtAuthenticationConverter roleAuthorities() {
         JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
         authorities.setAuthoritiesClaimName(ROLE_CLAIM);

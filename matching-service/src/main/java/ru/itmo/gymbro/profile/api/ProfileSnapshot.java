@@ -2,9 +2,6 @@ package ru.itmo.gymbro.profile.api;
 
 import java.util.List;
 
-/**
- * Анкета кандидата для ленты. {@code trainer} есть только у тренеров с подтверждённым сертификатом.
- */
 public record ProfileSnapshot(long userId, String name, int age, String about,
                               List<Long> sportIds, List<Long> gymIds, TrainerSnapshot trainer) {
 
@@ -17,7 +14,6 @@ public record ProfileSnapshot(long userId, String name, int age, String about,
         this(userId, name, age, about, sportIds, gymIds, null);
     }
 
-    /** Тренер с подтверждённым сертификатом; {@code hourlyRate} — цена часа в рублях, если указана. */
     public record TrainerSnapshot(Integer hourlyRate) {
     }
 }

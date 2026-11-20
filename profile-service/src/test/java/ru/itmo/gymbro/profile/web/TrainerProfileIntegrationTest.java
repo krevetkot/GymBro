@@ -25,9 +25,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Тренер указывает цену часа, а в его анкете видно, что сертификат подтверждён.
- */
 class TrainerProfileIntegrationTest extends AbstractIntegrationTest {
 
     private static final String HOURLY_RATE = "/api/v1/profiles/me/hourly-rate";

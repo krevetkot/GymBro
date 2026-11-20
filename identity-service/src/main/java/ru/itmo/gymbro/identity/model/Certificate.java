@@ -18,11 +18,6 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
-/**
- * Сертификат или диплом, который пользователь прикладывает, чтобы стать тренером.
- * Администратор одобряет его (пользователь получает роль TRAINER) или отклоняет.
- * {@code sportId} ссылается на вид спорта из catalog-service — это другая база, поэтому без внешнего ключа.
- */
 @Entity
 @Table(name = "certificates")
 @Getter

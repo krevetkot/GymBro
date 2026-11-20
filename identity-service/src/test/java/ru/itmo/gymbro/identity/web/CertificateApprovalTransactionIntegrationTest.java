@@ -18,10 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doThrow;
 
-/**
- * Одобрение сертификата — одна транзакция: если решение по сертификату не сохранилось,
- * роль автора тоже не должна смениться на TRAINER.
- */
 class CertificateApprovalTransactionIntegrationTest extends AbstractIntegrationTest {
 
     @MockitoSpyBean

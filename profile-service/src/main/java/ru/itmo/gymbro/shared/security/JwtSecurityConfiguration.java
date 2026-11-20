@@ -20,10 +20,6 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
-/**
- * Сервис проверяет JWT, выпущенный identity-service, тем же общим секретом.
- * Без токена доступны только межсервисные эндпоинты, health и Swagger.
- */
 @Configuration
 public class JwtSecurityConfiguration {
 
@@ -48,7 +44,6 @@ public class JwtSecurityConfiguration {
         return decoder;
     }
 
-    /** Claim {@code role} из токена превращается в authority {@code ROLE_<роль>} для {@code hasRole(...)}. */
     static JwtAuthenticationConverter roleAuthorities() {
         JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
         authorities.setAuthoritiesClaimName(ROLE_CLAIM);

@@ -12,10 +12,6 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
 import ru.itmo.gymbro.shared.api.UnauthorizedException;
 
-/**
- * Отказы Spring Security (нет токена, токен недействителен, не хватает прав) передаются
- * общему обработчику ошибок и отдаются тем же {@code ProblemDetail}, что и остальные ошибки API.
- */
 @RequiredArgsConstructor
 class ProblemDetailSecurityErrors implements AuthenticationEntryPoint, AccessDeniedHandler {
 

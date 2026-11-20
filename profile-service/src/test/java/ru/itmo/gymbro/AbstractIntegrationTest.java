@@ -40,7 +40,6 @@ public abstract class AbstractIntegrationTest {
         registry.add("gymbro.jwt.secret", () -> TestTokens.SECRET);
     }
 
-    /** MockMvc с цепочкой фильтров Spring Security: запросы проходят проверку JWT, как в работающем сервисе. */
     protected static MockMvc securedMvc(WebApplicationContext context) {
         return MockMvcBuilders.webAppContextSetup(context)
                 .addFilters(context.getBean("springSecurityFilterChain", Filter.class))

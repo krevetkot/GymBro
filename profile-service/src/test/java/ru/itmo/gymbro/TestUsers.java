@@ -18,7 +18,6 @@ public class TestUsers implements UserDirectory {
     private final Map<Long, UserSnapshot> users = new ConcurrentHashMap<>();
     private volatile boolean unavailable;
 
-    /** Имитирует недоступный identity: любой вызов отвечает так же, как RemoteCalls при 5xx или открытом автомате. */
     public void setUnavailable(boolean unavailable) {
         this.unavailable = unavailable;
     }
@@ -50,7 +49,6 @@ public class TestUsers implements UserDirectory {
         users.put(id, new UserSnapshot(id, false, user.admin(), user.role()));
     }
 
-    /** Меняет роль в identity. Новые токены получат её, уже выданные — сохраняют прежнюю. */
     public void changeRole(long id, Role role) {
         UserSnapshot user = getSnapshot(id);
         users.put(id, new UserSnapshot(id, user.active(), role == Role.ADMIN, role));

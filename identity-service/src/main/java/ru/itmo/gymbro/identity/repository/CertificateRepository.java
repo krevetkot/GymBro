@@ -19,7 +19,6 @@ public interface CertificateRepository extends JpaRepository<Certificate, Long> 
 
     public boolean existsByTrainerIdAndSportIdAndStatus(long trainerId, long sportId, CertificateStatus status);
 
-    /** Блокирует строку до конца транзакции: два администратора не рассмотрят один сертификат одновременно. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT certificate FROM Certificate certificate WHERE certificate.id = :id")
     public Optional<Certificate> findByIdForUpdate(long id);

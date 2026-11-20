@@ -50,7 +50,6 @@ public class JwtSecurityConfiguration {
         return decoder;
     }
 
-    /** Claim {@code role} из токена превращается в authority {@code ROLE_<роль>} для {@code hasRole(...)}. */
     static JwtAuthenticationConverter roleAuthorities() {
         JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
         authorities.setAuthoritiesClaimName(ROLE_CLAIM);

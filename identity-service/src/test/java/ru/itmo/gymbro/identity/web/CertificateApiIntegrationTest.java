@@ -21,9 +21,6 @@ import ru.itmo.gymbro.identity.repository.UserRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Сценарии «Приложить сертификат» (USER/TRAINER) и «Верифицировать сертификат тренера» (ADMIN).
- */
 class CertificateApiIntegrationTest extends AbstractIntegrationTest {
 
     private static final String CERTIFICATES = "/api/v1/certificates";

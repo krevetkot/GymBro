@@ -13,9 +13,6 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
-/**
- * Выпускает JWT так же, как identity-service, но тестовым секретом.
- */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TestTokens {
 
@@ -27,7 +24,6 @@ public final class TestTokens {
         return bearer(Long.toString(userId));
     }
 
-    /** Подписанный токен с произвольным {@code sub}: для проверок некорректного субъекта. */
     public static String bearer(String subject) {
         return "Bearer " + token(SECRET, ISSUER, subject, Instant.now(), Instant.now().plusSeconds(3600));
     }
