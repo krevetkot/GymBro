@@ -1,0 +1,14 @@
+// Библиотека, а не сервис: контракты событий и общая настройка Kafka для потребителей.
+apply plugin: 'java-library'
+
+bootJar {
+    enabled = false
+}
+
+jar {
+    enabled = true
+}
+
+dependencies {
+    api 'org.springframework.boot:spring-boot-starter-kafka'
+}

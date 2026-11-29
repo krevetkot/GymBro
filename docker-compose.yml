@@ -7,8 +7,113 @@ x-cloud-env: &cloud-env
   CONFIG_SERVER_URL: http://config-server:8888
   EUREKA_URL: http://eureka-server:8761/eureka/
   SQL_LOG_LEVEL: ${SQL_LOG_LEVEL:-INFO}
+  KAFKA_BOOTSTRAP_SERVERS: kafka-1:19092,kafka-2:19092,kafka-3:19092
+
+# Три узла KRaft: каждый одновременно брокер и контроллер, кворум из трёх голосов.
+# Внутри сети compose брокеры доступны по INTERNAL (kafka-N:19092), с хоста — по EXTERNAL
+# (localhost:2909N). Автосоздание топиков выключено: топики создаёт kafka-init.
+x-kafka-env: &kafka-env
+  CLUSTER_ID: ${KAFKA_CLUSTER_ID:-5L6g3nShT-eMCtK--X86sw}
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093
+  KAFKA_LISTENERS: INTERNAL://:19092,CONTROLLER://:9093,EXTERNAL://:9092
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_NUM_PARTITIONS: 3
+  KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+  KAFKA_MIN_INSYNC_REPLICAS: 2
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+
+x-kafka-healthcheck: &kafka-healthcheck
+  test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:19092 > /dev/null 2>&1"]
+  interval: 10s
+  timeout: 10s
+  retries: 30
 
 services:
+  kafka-1:
+    image: apache/kafka:4.1.0
+    container_name: gymbro-kafka-1
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-1:19092,EXTERNAL://localhost:${KAFKA_1_PORT:-29092}
+    ports:
+      - "${KAFKA_1_PORT:-29092}:9092"
+    volumes:
+      - kafka_1_data:/var/lib/kafka/data
+    healthcheck: *kafka-healthcheck
+
+  kafka-2:
+    image: apache/kafka:4.1.0
+    container_name: gymbro-kafka-2
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-2:19092,EXTERNAL://localhost:${KAFKA_2_PORT:-29093}
+    ports:
+      - "${KAFKA_2_PORT:-29093}:9092"
+    volumes:
+      - kafka_2_data:/var/lib/kafka/data
+    healthcheck: *kafka-healthcheck
+
+  kafka-3:
+    image: apache/kafka:4.1.0
+    container_name: gymbro-kafka-3
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:19092,EXTERNAL://localhost:${KAFKA_3_PORT:-29094}
+    ports:
+      - "${KAFKA_3_PORT:-29094}:9092"
+    volumes:
+      - kafka_3_data:/var/lib/kafka/data
+    healthcheck: *kafka-healthcheck
+
+  # Создаёт топики и их DLT: 3 партиции, по реплике на каждом брокере, запись подтверждается
+  # минимум двумя репликами (вместе с acks=all у продюсера переживает падение одного брокера).
+  kafka-init:
+    image: apache/kafka:4.1.0
+    container_name: gymbro-kafka-init
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+    environment:
+      TOPICS: user-events catalog-events certificate-events match-events gym-request-events file-events
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        for topic in $$TOPICS; do
+          for name in "$$topic" "$$topic.DLT"; do
+            /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:19092 --create --if-not-exists \
+              --topic "$$name" --partitions 3 --replication-factor 3 --config min.insync.replicas=2
+          done
+        done
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:19092 --describe
+    restart: "no"
+
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:v1.2.0
+    container_name: gymbro-kafka-ui
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_CLUSTERS_0_NAME: gymbro
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-1:19092,kafka-2:19092,kafka-3:19092
+    ports:
+      - "${KAFKA_UI_PORT:-8090}:8080"
+
   identity-db:
     image: postgres:17-alpine
     container_name: gymbro-identity-db
@@ -205,6 +310,9 @@ services:
       - "${APP_PORT:-8080}:8080"
 
 volumes:
+  kafka_1_data:
+  kafka_2_data:
+  kafka_3_data:
   identity_pgdata:
   catalog_pgdata:
   profile_pgdata:

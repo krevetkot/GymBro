@@ -11,6 +11,8 @@ COPY identity-service/build.gradle identity-service/
 COPY catalog-service/build.gradle catalog-service/
 COPY profile-service/build.gradle profile-service/
 COPY matching-service/build.gradle matching-service/
+COPY integration-events/build.gradle integration-events/
+COPY integration-events/src integration-events/src
 COPY ${SERVICE}/src ${SERVICE}/src
 
 RUN --mount=type=cache,target=/home/gradle/.gradle \

@@ -130,3 +130,75 @@
 | Коммит | Что меняется | Статус |
 |---|---|---|
 | `refactor(profile): remove profile photos` | Фото анкеты убраны целиком: таблица `user_photos` вырезана из исходной миграции (базу нужно пересоздать), `UserPhoto`, эндпоинты `/profiles/me/photos`, фото в ответах анкеты и карточке ленты. Тест блокировки анкеты переписан на одновременные изменения видов спорта и залов | сделано |
+
+---
+
+# План лабораторной работы №4
+
+Требования: межсервисное взаимодействие через брокер, где это возможно; уведомления через
+Kafka (3 брокера, несколько топиков, репликация); микросервис файлов; Clean Architecture во
+всех микросервисах.
+
+Решения:
+
+- Брокер — Kafka в режиме KRaft, три брокера. Топики `user-events`, `catalog-events`,
+  `certificate-events`, `match-events`, `gym-request-events`, `file-events`: 3 партиции,
+  `replication-factor=3`, `min.insync.replicas=2`. Продюсер с `acks=all` и идемпотентностью,
+  ключ сообщения — id агрегата. Для необработанных сообщений — DLT-топики.
+- Синхронные запросы на чтение заменяются локальными репликами: владелец публикует события,
+  потребитель держит у себя нужные поля (например, `user_replica (id, role, status)`).
+  Обработчики идемпотентны: upsert с проверкой версии.
+- Feign остаётся только для ленты matching → profile: это запрос с фильтрами и пагинацией по
+  чужим данным, держать копию всех анкет в matching неоправданно. Объяснение — в README.
+- Файлы хранятся в MinIO, метаданные — в Postgres file-service. Фото анкет не возвращаются.
+
+## 11. feature/kafka-infra
+
+| Коммит | Что меняется | Статус |
+|---|---|---|
+| `feat(infra): add three-broker kafka cluster with replicated topics` | В docker-compose три брокера Kafka (KRaft), kafka-ui и init-контейнер, создающий топики с репликацией. Общий модуль событий: конверт (`eventId`, `type`, `occurredAt`, `version`, payload) и JSON-сериализация. Настройки продюсера и консьюмера в config-repo | сделано |
+
+## 12. feature/async-identity
+
+| Коммит | Что меняется | Статус |
+|---|---|---|
+| `feat(identity): publish user events and replace identity clients with replicas` | identity публикует `UserRegistered`, `UserUpdated`, `RoleChanged`, `UserBlocked`, `UserDeleted` после коммита транзакции. catalog, profile и matching читают пользователей из своей `user_replica`; `IdentityClient` и `RemoteUserDirectory` удаляются. При `UserDeleted` profile удаляет анкету, matching — лайки и матчи пользователя | не сделано |
+
+## 13. feature/async-catalog
+
+| Коммит | Что меняется | Статус |
+|---|---|---|
+| `feat(catalog): publish catalog events and replace catalog client with replica` | catalog публикует `SportCreated/Updated/Deleted` и `GymCreated/Updated/Deleted`. profile проверяет виды спорта и залы по своей реплике, `CatalogClient` удаляется | не сделано |
+
+## 14. feature/notification-service
+
+| Коммит | Что меняется | Статус |
+|---|---|---|
+| `feat(notification): add notification service consuming domain events` | Новый сервис в структуре Clean Architecture: своя база и Liquibase, Eureka, маршрут в gateway. Слушает `MatchCreated` (matching), `CertificateApproved/Rejected` (identity), `GymRequestApproved/Rejected` (catalog). API: `GET /api/v1/notifications/me` с пагинацией, `POST /api/v1/notifications/{id}/read`, SSE `GET /api/v1/notifications/stream` | не сделано |
+
+## 15. feature/file-service
+
+| Коммит | Что меняется | Статус |
+|---|---|---|
+| `feat(file): add file service backed by minio` | Новый сервис в структуре Clean Architecture: MinIO в docker-compose, метаданные в Postgres (владелец, тип, размер, назначение). `POST /api/v1/files` (multipart, стриминг WebFlux), `GET /api/v1/files/{id}`, `GET /api/v1/files/{id}/meta`, `DELETE`. Ограничения по размеру и MIME-типу. Публикует `file-events`, при `UserDeleted` удаляет файлы пользователя | не сделано |
+| `feat(identity): attach certificate files by file id` | В сертификатах `fileUrl` заменяется на `fileId`; identity проверяет, что файл принадлежит тренеру, по реплике из `file-events` | не сделано |
+
+## 16. refactor/clean-architecture
+
+Пакеты: `domain` (модели без JPA, Spring и Jackson), `application` (use case'ы, `port.in`,
+`port.out`), `adapter.in.web`, `adapter.in.messaging`, `adapter.out.persistence` (JPA/R2DBC
+сущности с маппингом в домен), `adapter.out.messaging`, `config`.
+
+| Коммит | Что меняется | Статус |
+|---|---|---|
+| `refactor(identity): restructure into clean architecture layers` | Перенос по слоям, отделение доменной модели от JPA, ArchUnit-правила | не сделано |
+| `refactor(catalog): restructure into clean architecture layers` | То же для catalog | не сделано |
+| `refactor(profile): restructure into clean architecture layers` | То же для profile | не сделано |
+| `refactor(matching): restructure into clean architecture layers` | То же для matching | не сделано |
+
+## 17. test/lab4
+
+| Коммит | Что меняется | Статус |
+|---|---|---|
+| `test: cover event flows, notifications and files` | Интеграционные тесты с Testcontainers Kafka и MinIO: событие → реплика, уведомления, загрузка и скачивание файла. Обновление тестов, которые мокали Feign-клиенты | не сделано |
+| `docs: describe kafka topics and event flows` | README: схема топиков, потоки событий, почему лента осталась синхронной | не сделано |
