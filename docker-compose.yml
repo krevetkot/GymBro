@@ -189,6 +189,39 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${NOTIFICATION_DB_USER:-gymbro_notification} -d ${NOTIFICATION_DB_NAME:-gymbro_notification}"]
       <<: *healthcheck
 
+  file-db:
+    image: postgres:17-alpine
+    container_name: gymbro-file-db
+    environment:
+      POSTGRES_DB: ${FILE_DB_NAME:-gymbro_file}
+      POSTGRES_USER: ${FILE_DB_USER:-gymbro_file}
+      POSTGRES_PASSWORD: ${FILE_DB_PASSWORD:-gymbro_file}
+    ports:
+      - "${FILE_DB_PORT:-5439}:5432"
+    volumes:
+      - file_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${FILE_DB_USER:-gymbro_file} -d ${FILE_DB_NAME:-gymbro_file}"]
+      <<: *healthcheck
+
+  minio:
+    image: soldevelo/minio:2025.10.15
+    container_name: gymbro-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-gymbro}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-gymbro-dev-password}
+      MINIO_DEFAULT_BUCKETS: ${MINIO_BUCKET:-gymbro-files}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/bitnami/minio/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/minio/health/live > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
   config-server:
     build:
       context: .
@@ -333,6 +366,37 @@ services:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8086/actuator/health | grep -q UP"]
       <<: *healthcheck
 
+  file-service:
+    build:
+      context: .
+      args:
+        SERVICE: file-service
+    container_name: gymbro-file-service
+    depends_on:
+      file-db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      <<: *cloud-env
+      FILE_DB_URL: jdbc:postgresql://file-db:5432/${FILE_DB_NAME:-gymbro_file}
+      FILE_DB_USER: ${FILE_DB_USER:-gymbro_file}
+      FILE_DB_PASSWORD: ${FILE_DB_PASSWORD:-gymbro_file}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-gymbro}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-gymbro-dev-password}
+      MINIO_BUCKET: ${MINIO_BUCKET:-gymbro-files}
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64:?set JWT_SECRET_BASE64 in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8087/actuator/health | grep -q UP"]
+      <<: *healthcheck
+
   gateway:
     build:
       context: .
@@ -358,3 +422,5 @@ volumes:
   profile_pgdata:
   matching_pgdata:
   notification_pgdata:
+  file_pgdata:
+  minio_data:

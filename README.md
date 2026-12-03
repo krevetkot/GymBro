@@ -120,16 +120,20 @@ flowchart LR
     gateway -->|"/api/v1/profiles"| profile
     gateway -->|"/api/v1/feed, likes, matches"| matching
     gateway -->|"/api/v1/notifications"| notification
+    gateway -->|"/api/v1/files"| files
 
     identity["identity-service :8082<br/>WebFlux + JPA"] --- identityDb[("identity-db")]
     catalog["catalog-service :8083<br/>WebFlux + R2DBC"] --- catalogDb[("catalog-db")]
     profile["profile-service :8084<br/>MVC + JPA"] --- profileDb[("profile-db")]
     matching["matching-service :8085<br/>MVC + JPA"] --- matchingDb[("matching-db")]
     notification["notification-service :8086<br/>MVC + JPA"] --- notificationDb[("notification-db")]
+    files["file-service :8087<br/>MVC + JPA"] --- fileDb[("file-db")]
+    files --- minio[("MinIO")]
     kafka[("Kafka, 3 брокера")]
     matching -->|"match-events"| kafka
     identity -->|"certificate-events"| kafka
     catalog -->|"gym-request-events"| kafka
+    files -->|"file-events"| kafka
     kafka --> notification
 
     catalog -. Feign .-> identity
@@ -149,6 +153,7 @@ flowchart LR
 | `profile-service` | Анкеты, виды спорта с уровнем и залы в анкете, подбор кандидатов в ленту | Spring MVC + JPA | 8084 |
 | `matching-service` | Лента, лайки, мэтчи | Spring MVC + JPA | 8085 |
 | `notification-service` | Уведомления о мэтчах и решениях по сертификатам и заявкам на залы | Spring MVC + JPA + Kafka | 8086 |
+| `file-service` | Загрузка, получение и удаление файлов; метаданные в PostgreSQL, содержимое в MinIO | Spring MVC + JPA + MinIO + Kafka | 8087 |
 
 ### Как сервисы общаются
 
@@ -174,6 +179,24 @@ flowchart LR
 и общее число в `X-Total-Count`. `POST /api/v1/notifications/{id}/read` отмечает собственное
 уведомление прочитанным; чужой `id` возвращает 404. `GET /api/v1/notifications/stream` открывает
 SSE-поток для текущего пользователя. Все три маршрута требуют Bearer JWT.
+
+### Файлы
+
+`POST /api/v1/files` принимает `multipart/form-data`: поле `file` и параметр `purpose`
+(`CERTIFICATE`, `PROFILE` или `OTHER`). Ответ `201` содержит UUID файла, его метаданные
+и заголовок `Location`. Допустимы JPEG, PNG и PDF до 10 МиБ; для `PROFILE` — только
+изображения. Сервис сверяет заявленный MIME с сигнатурой файла.
+
+`GET /api/v1/files/{id}/meta` возвращает метаданные, `GET /api/v1/files/{id}` скачивает
+файл, `DELETE /api/v1/files/{id}` удаляет его. Доступ есть владельцу и администратору;
+все запросы требуют Bearer JWT. Объекты хранятся в отдельном бакете MinIO, метаданные —
+в `file-db`. После загрузки и удаления публикуются `FileUploaded` и `FileDeleted`
+в топик `file-events`.
+
+Сертификаты тренеров пока принимают `fileUrl`; связь сертификата с UUID файла будет
+добавлена отдельно. Запись в PostgreSQL, удаление объекта в MinIO и публикация в Kafka
+пока не объединены в одну надёжную транзакцию: при частичном сбое потребуется очистка
+или повтор операции.
 
 ### Circuit Breaker (Resilience4j)
 
@@ -288,8 +311,8 @@ curl -X POST http://localhost:8080/api/v1/auth/login \
    Если identity временно недоступен, анкета и лента отвечают 503: признак тренера
    нельзя проверить, а молча скрыть его значило бы выдать сбой за ответ.
 
-Файл сертификата пока передаётся ссылкой; загрузка файлов появится вместе с файловым
-сервисом. Сценарий «Набирать группу для тренировок» в проект пока не входит.
+Файл сертификата пока передаётся ссылкой; отдельный файловый сервис доступен через
+`/api/v1/files`. Сценарий «Набирать группу для тренировок» в проект пока не входит.
 
 ## Запуск
 
@@ -299,7 +322,7 @@ curl -X POST http://localhost:8080/api/v1/auth/login \
 docker compose up --build -d
 ```
 
-Первая сборка занимает несколько минут: собираются 7 образов, зависимости кешируются
+Первая сборка занимает несколько минут: собираются образы сервисов, зависимости кешируются
 между сборками. Compose сам соблюдает порядок запуска: базы → config-server и eureka →
 сервисы → gateway. Примерно через 30 секунд после старта сервисы находят друг друга
 через Eureka.
@@ -308,7 +331,8 @@ docker compose up --build -d
 |---|---|
 | Общий Swagger (переключатель сервисов справа сверху) | http://localhost:8080/swagger-ui.html |
 | Eureka (зарегистрированные сервисы) | http://localhost:8761 |
-| Базы identity / catalog / profile / matching | `localhost:5434` / `5435` / `5436` / `5437` |
+| Базы identity / catalog / profile / matching / notification / file | `localhost:5434` / `5435` / `5436` / `5437` / `5438` / `5439` |
+| MinIO API / консоль | `localhost:9000` / `localhost:9001` |
 
 Все настройки окружения лежат в `.env` в корне проекта (в git его нет). Перед первым запуском
 скопируйте шаблон `.env.example` в `.env` и впишите ключ подписи токенов `JWT_SECRET_BASE64`:

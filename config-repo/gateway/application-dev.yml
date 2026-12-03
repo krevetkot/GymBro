@@ -47,6 +47,10 @@ spring:
               uri: lb://notification-service
               predicates:
                 - Path=/api/v1/notifications,/api/v1/notifications/**
+            - id: file-api
+              uri: lb://file-service
+              predicates:
+                - Path=/api/v1/files,/api/v1/files/**
             - id: identity-docs
               uri: lb://identity-service
               predicates:
@@ -75,6 +79,12 @@ spring:
               uri: lb://notification-service
               predicates:
                 - Path=/notification/v3/api-docs
+              filters:
+                - StripPrefix=1
+            - id: file-docs
+              uri: lb://file-service
+              predicates:
+                - Path=/file/v3/api-docs
               filters:
                 - StripPrefix=1
 
@@ -110,3 +120,5 @@ springdoc:
         url: /matching/v3/api-docs
       - name: Уведомления
         url: /notification/v3/api-docs
+      - name: Файлы
+        url: /file/v3/api-docs

@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: files-001
+      author: gymbro
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE stored_files (
+                id UUID PRIMARY KEY,
+                owner_id BIGINT NOT NULL,
+                purpose VARCHAR(32) NOT NULL,
+                original_name VARCHAR(255) NOT NULL,
+                content_type VARCHAR(100) NOT NULL,
+                size_bytes BIGINT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                CONSTRAINT stored_files_size_positive CHECK (size_bytes > 0)
+              );
+              CREATE INDEX stored_files_owner_idx ON stored_files (owner_id);
+      rollback:
+        - sql:
+            sql: DROP TABLE stored_files
