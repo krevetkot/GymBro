@@ -18,6 +18,7 @@ import ru.itmo.gymbro.profile.model.UserGym;
 import ru.itmo.gymbro.profile.model.UserProfile;
 import ru.itmo.gymbro.profile.model.UserSport;
 import ru.itmo.gymbro.profile.repository.UserProfileRepository;
+import ru.itmo.gymbro.profile.application.UserCleanupService;
 
 import java.time.LocalDate;
 import java.util.stream.IntStream;
@@ -39,6 +40,9 @@ class ProfileSportsAndGymsApiIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     private UserProfileRepository profiles;
+
+    @Autowired
+    private UserCleanupService cleanup;
 
     private MockMvc mvc;
     private long userId;
@@ -69,6 +73,21 @@ class ProfileSportsAndGymsApiIntegrationTest extends AbstractIntegrationTest {
 
         UserProfile stored = profiles.findByUserId(userId).orElseThrow();
         assertThat(stored.getSports()).extracting(UserSport::getSportId).containsExactlyInAnyOrder(running, swimming);
+    }
+
+    @Test
+    void catalogDeletionRemovesOnlyMatchingReferences() throws Exception {
+        putJson(userId, MY_SPORTS, sportsBody(running, "BEGINNER", swimming, "ADVANCED"))
+                .andExpect(status().isOk());
+        putJson(userId, MY_GYMS, "{\"gymIds\":[%d,%d]}".formatted(firstGym, secondGym))
+                .andExpect(status().isOk());
+
+        cleanup.removeSport(running);
+        cleanup.removeGym(firstGym);
+
+        UserProfile stored = profiles.findByUserId(userId).orElseThrow();
+        assertThat(stored.getSports()).extracting(UserSport::getSportId).containsExactly(swimming);
+        assertThat(stored.getGyms()).extracting(UserGym::getGymId).containsExactly(secondGym);
     }
 
     @Test

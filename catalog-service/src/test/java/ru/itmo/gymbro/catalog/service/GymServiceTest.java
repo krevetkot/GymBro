@@ -3,8 +3,10 @@ package ru.itmo.gymbro.catalog.service;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
-import ru.itmo.gymbro.catalog.model.Gym;
-import ru.itmo.gymbro.catalog.repository.GymRepository;
+import ru.itmo.gymbro.catalog.domain.Gym;
+import ru.itmo.gymbro.catalog.application.port.out.GymStore;
+import ru.itmo.gymbro.events.EventPublisher;
+import ru.itmo.gymbro.events.CatalogItemDeleted;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
@@ -20,9 +22,10 @@ import static org.mockito.Mockito.when;
 
 class GymServiceTest {
 
-    private final GymRepository gyms = mock(GymRepository.class);
+    private final GymStore gyms = mock(GymStore.class);
     private final CurrentUserAccess access = mock(CurrentUserAccess.class);
-    private final GymService service = new GymService(gyms, access);
+    private final EventPublisher events = mock(EventPublisher.class);
+    private final GymService service = new GymService(gyms, access, events);
 
     @Test
     void deniedChangesNeverAccessTheRepository() {
@@ -92,5 +95,16 @@ class GymServiceTest {
         StepVerifier.create(service.delete(1L)).verifyError(NotFoundException.class);
         verify(gyms, never()).save(any());
         verify(gyms, never()).delete(any(Gym.class));
+    }
+
+    @Test
+    void successfulDeletePublishesCatalogEvent() {
+        when(access.requireAdmin()).thenReturn(Mono.just(10L));
+        when(gyms.findById(1L)).thenReturn(Mono.just(new Gym(1L, "Gym", "City", "Address")));
+        when(gyms.delete(any(Gym.class))).thenReturn(Mono.empty());
+
+        StepVerifier.create(service.delete(1L)).verifyComplete();
+
+        verify(events).publish(any(CatalogItemDeleted.class));
     }
 }

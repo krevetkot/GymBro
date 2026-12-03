@@ -1,5 +1,7 @@
 package ru.itmo.gymbro.identity.model;
 
+import ru.itmo.gymbro.identity.domain.CertificateStatus;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

@@ -1,7 +1,7 @@
 package ru.itmo.gymbro.profile.api;
 
-import ru.itmo.gymbro.profile.model.UserProfile;
-import ru.itmo.gymbro.profile.model.UserSport;
+import ru.itmo.gymbro.profile.domain.UserProfile;
+import ru.itmo.gymbro.profile.domain.UserSport;
 
 import java.time.LocalDate;
 import java.util.List;

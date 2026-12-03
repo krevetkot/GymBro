@@ -7,9 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.reactive.TransactionalOperator;
 import reactor.core.publisher.Mono;
 import ru.itmo.gymbro.catalog.api.GymRequestUseCases;
-import ru.itmo.gymbro.catalog.model.GymRequest;
-import ru.itmo.gymbro.catalog.repository.GymRepository;
-import ru.itmo.gymbro.catalog.repository.GymRequestRepository;
+import ru.itmo.gymbro.catalog.domain.GymRequest;
+import ru.itmo.gymbro.catalog.application.port.out.GymStore;
+import ru.itmo.gymbro.catalog.application.port.out.GymRequestStore;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.NotFoundException;
@@ -23,8 +23,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 class GymRequestService implements GymRequestUseCases {
 
-    private final GymRequestRepository requests;
-    private final GymRepository gyms;
+    private final GymRequestStore requests;
+    private final GymStore gyms;
     private final CurrentUserAccess access;
     private final TransactionalOperator transaction;
     private final EventPublisher events;

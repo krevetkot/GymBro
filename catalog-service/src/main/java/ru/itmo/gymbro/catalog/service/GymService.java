@@ -6,8 +6,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import ru.itmo.gymbro.catalog.api.GymUseCases;
-import ru.itmo.gymbro.catalog.model.Gym;
-import ru.itmo.gymbro.catalog.repository.GymRepository;
+import ru.itmo.gymbro.catalog.domain.Gym;
+import ru.itmo.gymbro.catalog.application.port.out.GymStore;
+import ru.itmo.gymbro.events.CatalogItemDeleted;
+import ru.itmo.gymbro.events.EventMetadata;
+import ru.itmo.gymbro.events.EventPublisher;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.NotFoundException;
@@ -18,8 +21,9 @@ import java.util.Set;
 @RequiredArgsConstructor
 class GymService implements GymUseCases {
 
-    private final GymRepository gyms;
+    private final GymStore gyms;
     private final CurrentUserAccess access;
+    private final EventPublisher events;
 
     @Override
     public Mono<Gym> create(String name, String city, String address) {
@@ -60,7 +64,9 @@ class GymService implements GymUseCases {
     public Mono<Void> delete(long id) {
         return access.requireAdmin()
                 .then(Mono.defer(() -> getById(id)))
-                .flatMap(gyms::delete);
+                .flatMap(gym -> gyms.delete(gym)
+                        .then(Mono.fromRunnable(() -> events.publish(new CatalogItemDeleted(
+                                EventMetadata.of(1), CatalogItemDeleted.Kind.GYM, id)))));
     }
 
     private Mono<Void> requireAddressIsFree(Gym candidate) {

@@ -12,12 +12,12 @@ import ru.itmo.gymbro.events.EventMetadata;
 import ru.itmo.gymbro.events.EventPublisher;
 import ru.itmo.gymbro.identity.api.CertificateFileDirectory;
 import ru.itmo.gymbro.identity.api.CertificateUseCases;
-import ru.itmo.gymbro.identity.model.Certificate;
-import ru.itmo.gymbro.identity.model.CertificateStatus;
-import ru.itmo.gymbro.identity.model.Role;
-import ru.itmo.gymbro.identity.model.User;
-import ru.itmo.gymbro.identity.repository.CertificateRepository;
-import ru.itmo.gymbro.identity.repository.UserRepository;
+import ru.itmo.gymbro.identity.domain.Certificate;
+import ru.itmo.gymbro.identity.domain.CertificateStatus;
+import ru.itmo.gymbro.identity.domain.Role;
+import ru.itmo.gymbro.identity.domain.User;
+import ru.itmo.gymbro.identity.application.port.out.CertificateStore;
+import ru.itmo.gymbro.identity.application.port.out.UserStore;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
@@ -32,8 +32,8 @@ class CertificateService implements CertificateUseCases {
 
     private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "id");
 
-    private final CertificateRepository certificates;
-    private final UserRepository users;
+    private final CertificateStore certificates;
+    private final UserStore users;
     private final CurrentUserAccess access;
     private final BlockingJpa jpa;
     private final EventPublisher events;

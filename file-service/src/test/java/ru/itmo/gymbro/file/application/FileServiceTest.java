@@ -14,6 +14,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -103,6 +104,17 @@ class FileServiceTest {
 
         verify(metadata).delete(file.id());
         verify(storage).delete(file.id());
+        verify(events).publish(any(FileDeleted.class));
+    }
+
+    @Test
+    void deletedUserLosesAllOwnedFiles() {
+        when(metadata.findByOwnerId(2)).thenReturn(List.of(file));
+
+        service.deleteOwnedBy(2);
+
+        verify(storage).delete(file.id());
+        verify(metadata).delete(file.id());
         verify(events).publish(any(FileDeleted.class));
     }
 }

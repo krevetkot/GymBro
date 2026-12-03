@@ -1,7 +1,7 @@
 package ru.itmo.gymbro.catalog.dto;
 
-import ru.itmo.gymbro.catalog.model.GymRequest;
-import ru.itmo.gymbro.catalog.model.RequestStatus;
+import ru.itmo.gymbro.catalog.domain.GymRequest;
+import ru.itmo.gymbro.catalog.domain.RequestStatus;
 
 import java.time.Instant;
 

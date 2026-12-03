@@ -145,11 +145,12 @@ Kafka (3 брокера, несколько топиков, репликация
   `certificate-events`, `match-events`, `gym-request-events`, `file-events`: 3 партиции,
   `replication-factor=3`, `min.insync.replicas=2`. Продюсер с `acks=all` и идемпотентностью,
   ключ сообщения — id агрегата. Для необработанных сообщений — DLT-топики.
-- Синхронные запросы на чтение заменяются локальными репликами: владелец публикует события,
-  потребитель держит у себя нужные поля (например, `user_replica (id, role, status)`).
-  Обработчики идемпотентны: upsert с проверкой версии.
-- Feign остаётся только для ленты matching → profile: это запрос с фильтрами и пагинацией по
-  чужим данным, держать копию всех анкет в matching неоправданно. Объяснение — в README.
+- События отвечают за уведомления и очистку связанных данных при удалении пользователя.
+  Проверки текущего статуса/роли пользователя и существования спорта или зала пока остаются
+  синхронными: отложенная реплика изменила бы результат сразу после изменения владельцем.
+  Реплики из пунктов 12–13 — отдельное расширение с начальной синхронизацией и версиями.
+- Лента matching → profile остаётся синхронной: это запрос с фильтрами и пагинацией по
+  чужим данным, держать копию всех анкет в matching неоправданно.
 - Файлы хранятся в MinIO, метаданные — в Postgres file-service. Фото анкет не возвращаются.
 
 ## 11. feature/kafka-infra
@@ -162,25 +163,25 @@ Kafka (3 брокера, несколько топиков, репликация
 
 | Коммит | Что меняется | Статус |
 |---|---|---|
-| `feat(identity): publish user events and replace identity clients with replicas` | identity публикует `UserRegistered`, `UserUpdated`, `RoleChanged`, `UserBlocked`, `UserDeleted` после коммита транзакции. catalog, profile и matching читают пользователей из своей `user_replica`; `IdentityClient` и `RemoteUserDirectory` удаляются. При `UserDeleted` profile удаляет анкету, matching — лайки и матчи пользователя | не сделано |
+| `feat(identity): publish user events and replace identity clients with replicas` | `UserDeleted` публикуется после коммита; profile удаляет анкету, matching — лайки и матчи, file-service — файлы. События остальных изменений пользователя и локальные реплики ещё не добавлены | частично |
 
 ## 13. feature/async-catalog
 
 | Коммит | Что меняется | Статус |
 |---|---|---|
-| `feat(catalog): publish catalog events and replace catalog client with replica` | catalog публикует `SportCreated/Updated/Deleted` и `GymCreated/Updated/Deleted`. profile проверяет виды спорта и залы по своей реплике, `CatalogClient` удаляется | не сделано |
+| `feat(catalog): publish catalog events and replace catalog client with replica` | catalog публикует `CatalogItemDeleted` при удалении спорта или зала; profile очищает ссылки на удалённый объект. Локальная реплика для проверок ещё не добавлена | частично |
 
 ## 14. feature/notification-service
 
 | Коммит | Что меняется | Статус |
 |---|---|---|
-| `feat(notification): add notification service consuming domain events` | Новый сервис в структуре Clean Architecture: своя база и Liquibase, Eureka, маршрут в gateway. Слушает `MatchCreated` (matching), `CertificateApproved/Rejected` (identity), `GymRequestApproved/Rejected` (catalog). API: `GET /api/v1/notifications/me` с пагинацией, `POST /api/v1/notifications/{id}/read`, SSE `GET /api/v1/notifications/stream` | не сделано |
+| `feat(notification): add notification service consuming domain events` | Сервис со своей базой, Liquibase, Eureka и маршрутом gateway. Слушает `MatchCreated`, `CertificateReviewed`, `GymRequestReviewed`. API: страница уведомлений, отметка прочтения и SSE-поток | сделано |
 
 ## 15. feature/file-service
 
 | Коммит | Что меняется | Статус |
 |---|---|---|
-| `feat(file): add file service backed by minio` | Новый сервис в структуре Clean Architecture: MinIO в docker-compose, метаданные в Postgres (владелец, тип, размер, назначение). `POST /api/v1/files` (multipart, стриминг WebFlux), `GET /api/v1/files/{id}`, `GET /api/v1/files/{id}/meta`, `DELETE`. Ограничения по размеру и MIME-типу. Публикует `file-events`, при `UserDeleted` удаляет файлы пользователя | не сделано |
+| `feat(file): add file service backed by minio` | Сервис на Spring MVC с MinIO и PostgreSQL. Загрузка, получение, метаданные и удаление файлов; ограничения размера и MIME, события `file-events`, очистка по `UserDeleted` | сделано |
 | `feat(identity): attach certificate files by file id` | Новые сертификаты принимают `fileId`; identity перед записью проверяет владельца и назначение файла через file-service. Старые `fileUrl` остаются читаемыми. Синхронный запрос нужен для немедленной проверки после загрузки файла. | сделано |
 
 ## 16. refactor/clean-architecture
@@ -191,14 +192,14 @@ Kafka (3 брокера, несколько топиков, репликация
 
 | Коммит | Что меняется | Статус |
 |---|---|---|
-| `refactor(identity): restructure into clean architecture layers` | Перенос по слоям, отделение доменной модели от JPA, ArchUnit-правила | не сделано |
-| `refactor(catalog): restructure into clean architecture layers` | То же для catalog | не сделано |
-| `refactor(profile): restructure into clean architecture layers` | То же для profile | не сделано |
-| `refactor(matching): restructure into clean architecture layers` | То же для matching | не сделано |
+| `refactor(identity): restructure into clean architecture layers` | Доменная модель отдельно от JPA, порты хранения, JPA-адаптеры и ArchUnit-правила | сделано |
+| `refactor(catalog): restructure into clean architecture layers` | Доменная модель отдельно от R2DBC, порты хранения, R2DBC-адаптеры и ArchUnit-правила | сделано |
+| `refactor(profile): restructure into clean architecture layers` | Доменная модель отдельно от JPA, порты хранения, JPA-адаптер и ArchUnit-правила | сделано |
+| `refactor(matching): restructure into clean architecture layers` | Домен лайков и мэтчей без JPA; сценарии через входной и выходные порты; JPA-сущности и репозитории в `adapter.out.persistence`; правила зависимостей в ArchUnit | сделано |
 
 ## 17. test/lab4
 
 | Коммит | Что меняется | Статус |
 |---|---|---|
 | `test: cover event flows, notifications and files` | Интеграционные тесты с Testcontainers Kafka и MinIO: событие → реплика, уведомления, загрузка и скачивание файла. Обновление тестов, которые мокали Feign-клиенты | не сделано |
-| `docs: describe kafka topics and event flows` | README: схема топиков, потоки событий, почему лента осталась синхронной | не сделано |
+| `docs: describe kafka topics and event flows` | README: топики, уведомления, очистка данных при удалении пользователя, синхронные проверки | частично |

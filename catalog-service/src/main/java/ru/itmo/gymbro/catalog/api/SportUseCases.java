@@ -3,7 +3,7 @@ package ru.itmo.gymbro.catalog.api;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import reactor.core.publisher.Mono;
-import ru.itmo.gymbro.catalog.model.Sport;
+import ru.itmo.gymbro.catalog.domain.Sport;
 
 public interface SportUseCases {
 

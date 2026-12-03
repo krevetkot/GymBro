@@ -27,7 +27,7 @@ class GatewayRoutesTest {
         Map<String, URI> targets = allRoutes().stream().collect(Collectors.toMap(Route::getId, Route::getUri));
 
         Map<String, URI> expected = new HashMap<>();
-        for (String service : List.of("identity", "catalog", "profile", "matching")) {
+        for (String service : List.of("identity", "catalog", "profile", "matching", "notification", "file")) {
             expected.put(service + "-api", URI.create("lb://" + service + "-service"));
             expected.put(service + "-docs", URI.create("lb://" + service + "-service"));
         }

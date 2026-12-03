@@ -9,8 +9,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.context.WebApplicationContext;
 import ru.itmo.gymbro.AbstractIntegrationTest;
 import ru.itmo.gymbro.TestTokens;
-import ru.itmo.gymbro.matching.model.Match;
-import ru.itmo.gymbro.matching.repository.MatchRepository;
+import ru.itmo.gymbro.matching.adapter.out.persistence.MatchEntity;
+import ru.itmo.gymbro.matching.adapter.out.persistence.MatchRepository;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -106,7 +106,7 @@ class MatchesApiIntegrationTest extends AbstractIntegrationTest {
         return testUsers.active();
     }
 
-    private static Match pair(long one, long another, Instant createdAt) {
-        return new Match(null, Math.min(one, another), Math.max(one, another), createdAt);
+    private static MatchEntity pair(long one, long another, Instant createdAt) {
+        return new MatchEntity(null, Math.min(one, another), Math.max(one, another), createdAt);
     }
 }

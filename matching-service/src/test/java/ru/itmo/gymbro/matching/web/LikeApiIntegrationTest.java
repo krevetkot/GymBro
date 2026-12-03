@@ -14,8 +14,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.context.WebApplicationContext;
 import ru.itmo.gymbro.AbstractIntegrationTest;
 import ru.itmo.gymbro.TestTokens;
-import ru.itmo.gymbro.matching.repository.LikeRepository;
-import ru.itmo.gymbro.matching.repository.MatchRepository;
+import ru.itmo.gymbro.matching.adapter.out.persistence.LikeRepository;
+import ru.itmo.gymbro.matching.adapter.out.persistence.MatchRepository;
 
 import java.util.List;
 

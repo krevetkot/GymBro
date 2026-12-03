@@ -5,7 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import ru.itmo.gymbro.AbstractIntegrationTest;
-import ru.itmo.gymbro.identity.model.Role;
+import ru.itmo.gymbro.identity.domain.Role;
 import ru.itmo.gymbro.identity.model.User;
 import ru.itmo.gymbro.identity.repository.UserRepository;
 

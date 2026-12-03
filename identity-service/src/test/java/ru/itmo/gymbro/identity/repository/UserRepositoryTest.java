@@ -7,9 +7,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import ru.itmo.gymbro.AbstractIntegrationTest;
-import ru.itmo.gymbro.identity.model.Role;
+import ru.itmo.gymbro.identity.domain.Role;
 import ru.itmo.gymbro.identity.model.User;
-import ru.itmo.gymbro.identity.model.UserStatus;
+import ru.itmo.gymbro.identity.domain.UserStatus;
 
 import java.util.List;
 

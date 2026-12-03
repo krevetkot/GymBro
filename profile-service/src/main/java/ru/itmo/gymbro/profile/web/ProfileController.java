@@ -20,7 +20,7 @@ import ru.itmo.gymbro.profile.dto.ProfileGymsWriteRequest;
 import ru.itmo.gymbro.profile.dto.ProfileResponse;
 import ru.itmo.gymbro.profile.dto.HourlyRateWriteRequest;
 import ru.itmo.gymbro.profile.dto.ProfileSportItem;
-import ru.itmo.gymbro.profile.model.UserProfile;
+import ru.itmo.gymbro.profile.domain.UserProfile;
 import ru.itmo.gymbro.profile.dto.ProfileSportsWriteRequest;
 import ru.itmo.gymbro.profile.dto.ProfileWriteRequest;
 

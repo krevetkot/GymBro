@@ -2,8 +2,8 @@ package ru.itmo.gymbro.profile.dto;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import ru.itmo.gymbro.profile.model.UserGym;
-import ru.itmo.gymbro.profile.model.UserProfile;
+import ru.itmo.gymbro.profile.domain.UserGym;
+import ru.itmo.gymbro.profile.domain.UserProfile;
 
 import java.time.Instant;
 import java.util.Comparator;

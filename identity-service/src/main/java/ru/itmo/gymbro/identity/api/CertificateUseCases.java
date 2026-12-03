@@ -4,8 +4,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import reactor.core.publisher.Mono;
 import java.util.UUID;
-import ru.itmo.gymbro.identity.model.Certificate;
-import ru.itmo.gymbro.identity.model.CertificateStatus;
+import ru.itmo.gymbro.identity.domain.Certificate;
+import ru.itmo.gymbro.identity.domain.CertificateStatus;
 
 public interface CertificateUseCases {
 

@@ -1,7 +1,7 @@
 package ru.itmo.gymbro.identity.dto;
 
-import ru.itmo.gymbro.identity.model.Certificate;
-import ru.itmo.gymbro.identity.model.CertificateStatus;
+import ru.itmo.gymbro.identity.domain.Certificate;
+import ru.itmo.gymbro.identity.domain.CertificateStatus;
 
 import java.time.Instant;
 import java.util.UUID;

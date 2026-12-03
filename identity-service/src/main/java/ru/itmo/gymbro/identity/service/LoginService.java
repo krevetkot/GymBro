@@ -5,7 +5,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import ru.itmo.gymbro.identity.dto.TokenResponse;
-import ru.itmo.gymbro.identity.repository.UserRepository;
+import ru.itmo.gymbro.identity.application.port.out.UserStore;
 import ru.itmo.gymbro.identity.security.JwtTokenService;
 import ru.itmo.gymbro.shared.api.UnauthorizedException;
 import ru.itmo.gymbro.shared.persistence.BlockingJpa;
@@ -14,7 +14,7 @@ import ru.itmo.gymbro.shared.persistence.BlockingJpa;
 @RequiredArgsConstructor
 public class LoginService {
 
-    private final UserRepository users;
+    private final UserStore users;
     private final PasswordEncoder passwords;
     private final BlockingJpa jpa;
     private final JwtTokenService tokens;

@@ -3,7 +3,7 @@ package ru.itmo.gymbro.profile.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Positive;
-import ru.itmo.gymbro.profile.model.UserProfile;
+import ru.itmo.gymbro.profile.domain.UserProfile;
 
 @Schema(example = "{\"hourlyRate\":1500}")
 public record HourlyRateWriteRequest(

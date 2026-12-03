@@ -6,8 +6,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import ru.itmo.gymbro.catalog.api.SportUseCases;
-import ru.itmo.gymbro.catalog.model.Sport;
-import ru.itmo.gymbro.catalog.repository.SportRepository;
+import ru.itmo.gymbro.catalog.domain.Sport;
+import ru.itmo.gymbro.catalog.application.port.out.SportStore;
+import ru.itmo.gymbro.events.CatalogItemDeleted;
+import ru.itmo.gymbro.events.EventMetadata;
+import ru.itmo.gymbro.events.EventPublisher;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.NotFoundException;
@@ -18,8 +21,9 @@ import java.util.Set;
 @RequiredArgsConstructor
 class SportService implements SportUseCases {
 
-    private final SportRepository sports;
+    private final SportStore sports;
     private final CurrentUserAccess access;
+    private final EventPublisher events;
 
     @Override
     public Mono<Sport> create(String name) {
@@ -46,6 +50,8 @@ class SportService implements SportUseCases {
     public Mono<Void> delete(long id) {
         return access.requireAdmin()
                 .then(Mono.defer(() -> getById(id)))
-                .flatMap(sports::delete);
+                .flatMap(sport -> sports.delete(sport)
+                        .then(Mono.fromRunnable(() -> events.publish(new CatalogItemDeleted(
+                                EventMetadata.of(1), CatalogItemDeleted.Kind.SPORT, id)))));
     }
 }

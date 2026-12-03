@@ -1,6 +1,6 @@
 package ru.itmo.gymbro.catalog.dto;
 
-import ru.itmo.gymbro.catalog.model.Sport;
+import ru.itmo.gymbro.catalog.domain.Sport;
 
 public record SportResponse(long id, String name) {
 

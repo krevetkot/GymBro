@@ -2,6 +2,7 @@ package ru.itmo.gymbro.file.adapter.out.persistence;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 import org.springframework.stereotype.Repository;
 import ru.itmo.gymbro.file.application.port.out.FileMetadataStore;
 import ru.itmo.gymbro.file.domain.StoredFile;
@@ -21,4 +22,8 @@ class JpaFileMetadataStore implements FileMetadataStore {
     }
 
     @Override public void delete(UUID id) { repository.deleteById(id); }
+
+    @Override public List<StoredFile> findByOwnerId(long ownerId) {
+        return repository.findByOwnerId(ownerId).stream().map(FileEntity::toDomain).toList();
+    }
 }

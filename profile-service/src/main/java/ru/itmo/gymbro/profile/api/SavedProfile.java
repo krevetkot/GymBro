@@ -2,7 +2,7 @@ package ru.itmo.gymbro.profile.api;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import ru.itmo.gymbro.profile.model.UserProfile;
+import ru.itmo.gymbro.profile.domain.UserProfile;
 
 @Getter
 @RequiredArgsConstructor

@@ -12,9 +12,12 @@ import reactor.core.publisher.Mono;
 import ru.itmo.gymbro.identity.api.UserDirectory;
 import ru.itmo.gymbro.identity.api.UserSnapshot;
 import ru.itmo.gymbro.identity.api.UserUseCases;
-import ru.itmo.gymbro.identity.model.Role;
-import ru.itmo.gymbro.identity.model.User;
-import ru.itmo.gymbro.identity.repository.UserRepository;
+import ru.itmo.gymbro.identity.domain.Role;
+import ru.itmo.gymbro.identity.domain.User;
+import ru.itmo.gymbro.identity.application.port.out.UserStore;
+import ru.itmo.gymbro.events.EventMetadata;
+import ru.itmo.gymbro.events.EventPublisher;
+import ru.itmo.gymbro.events.UserDeleted;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.CurrentUserProvider;
@@ -29,10 +32,11 @@ import java.util.Set;
 @RequiredArgsConstructor
 class UserService implements UserUseCases, UserDirectory, CurrentUserAccess {
 
-    private final UserRepository users;
+    private final UserStore users;
     private final CurrentUserProvider currentUser;
     private final BlockingJpa jpa;
     private final PasswordEncoder passwordEncoder;
+    private final EventPublisher events;
 
     @Override
     public Mono<User> register(String email, String password, Role role) {
@@ -77,7 +81,10 @@ class UserService implements UserUseCases, UserDirectory, CurrentUserAccess {
     @Override
     public Mono<Void> delete(long id) {
         return requireOwnerOrAdmin(id).then(jpa.write(() -> {
-            findActive(id).delete();
+            User user = findActive(id);
+            user.delete();
+            users.save(user);
+            events.publish(new UserDeleted(EventMetadata.of(1), id));
             return true;
         })).then();
     }

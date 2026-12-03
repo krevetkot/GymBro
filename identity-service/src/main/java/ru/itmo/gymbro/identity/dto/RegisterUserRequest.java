@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
-import ru.itmo.gymbro.identity.model.Role;
+import ru.itmo.gymbro.identity.domain.Role;
 
 @Schema(example = "{\"email\":\"alex@example.com\",\"password\":\"Training123!\",\"role\":\"USER\"}")
 @Getter

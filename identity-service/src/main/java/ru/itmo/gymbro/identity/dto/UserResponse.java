@@ -2,9 +2,9 @@ package ru.itmo.gymbro.identity.dto;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import ru.itmo.gymbro.identity.model.Role;
-import ru.itmo.gymbro.identity.model.User;
-import ru.itmo.gymbro.identity.model.UserStatus;
+import ru.itmo.gymbro.identity.domain.Role;
+import ru.itmo.gymbro.identity.domain.User;
+import ru.itmo.gymbro.identity.domain.UserStatus;
 
 import java.time.Instant;
 

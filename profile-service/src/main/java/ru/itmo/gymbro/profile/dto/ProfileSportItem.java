@@ -3,8 +3,8 @@ package ru.itmo.gymbro.profile.dto;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Getter;
-import ru.itmo.gymbro.profile.model.SportLevel;
-import ru.itmo.gymbro.profile.model.UserSport;
+import ru.itmo.gymbro.profile.domain.SportLevel;
+import ru.itmo.gymbro.profile.domain.UserSport;
 
 @Getter
 public class ProfileSportItem {

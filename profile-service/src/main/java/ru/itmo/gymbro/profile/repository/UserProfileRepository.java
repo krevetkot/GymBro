@@ -33,6 +33,16 @@ public interface UserProfileRepository extends JpaRepository<UserProfile, Long> 
     @Query("DELETE FROM UserProfile profile WHERE profile.userId = :userId")
     public void deleteByUserId(long userId);
 
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Transactional
+    @Query(value = "DELETE FROM user_sports WHERE sport_id = :sportId", nativeQuery = true)
+    void removeSportReferences(long sportId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Transactional
+    @Query(value = "DELETE FROM user_gyms WHERE gym_id = :gymId", nativeQuery = true)
+    void removeGymReferences(long gymId);
+
     @Query(value = """
             SELECT p.id
             FROM user_profiles p

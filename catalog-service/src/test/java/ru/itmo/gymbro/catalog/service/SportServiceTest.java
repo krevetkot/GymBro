@@ -4,8 +4,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
-import ru.itmo.gymbro.catalog.model.Sport;
-import ru.itmo.gymbro.catalog.repository.SportRepository;
+import ru.itmo.gymbro.catalog.domain.Sport;
+import ru.itmo.gymbro.catalog.application.port.out.SportStore;
+import ru.itmo.gymbro.events.EventPublisher;
+import ru.itmo.gymbro.events.CatalogItemDeleted;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
@@ -21,9 +23,10 @@ import static org.mockito.Mockito.when;
 
 class SportServiceTest {
 
-    private final SportRepository sports = mock(SportRepository.class);
+    private final SportStore sports = mock(SportStore.class);
     private final CurrentUserAccess access = mock(CurrentUserAccess.class);
-    private final SportService service = new SportService(sports, access);
+    private final EventPublisher events = mock(EventPublisher.class);
+    private final SportService service = new SportService(sports, access, events);
 
     @BeforeEach
     void actAsAdmin() {
@@ -69,5 +72,15 @@ class SportServiceTest {
 
         StepVerifier.create(service.delete(1L)).verifyError(NotFoundException.class);
         verify(sports, never()).delete(any(Sport.class));
+    }
+
+    @Test
+    void successfulDeletePublishesCatalogEvent() {
+        when(sports.findById(1L)).thenReturn(Mono.just(new Sport(1L, "Running")));
+        when(sports.delete(any(Sport.class))).thenReturn(Mono.empty());
+
+        StepVerifier.create(service.delete(1L)).verifyComplete();
+
+        verify(events).publish(any(CatalogItemDeleted.class));
     }
 }

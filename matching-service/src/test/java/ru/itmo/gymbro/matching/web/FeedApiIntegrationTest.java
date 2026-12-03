@@ -10,8 +10,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.context.WebApplicationContext;
 import ru.itmo.gymbro.AbstractIntegrationTest;
 import ru.itmo.gymbro.TestTokens;
-import ru.itmo.gymbro.matching.model.Like;
-import ru.itmo.gymbro.matching.repository.LikeRepository;
+import ru.itmo.gymbro.matching.adapter.out.persistence.LikeEntity;
+import ru.itmo.gymbro.matching.adapter.out.persistence.LikeRepository;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,8 +50,8 @@ class FeedApiIntegrationTest extends AbstractIntegrationTest {
         alreadyLiked = userWithProfile();
 
         testUsers.ban(banned);
-        likes.save(Like.from(viewer, alreadyLiked));
-        likes.save(Like.from(likedMe, viewer));
+        likes.save(LikeEntity.from(viewer, alreadyLiked));
+        likes.save(LikeEntity.from(likedMe, viewer));
     }
 
     @Test

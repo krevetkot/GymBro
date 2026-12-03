@@ -6,11 +6,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.reactive.TransactionalOperator;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
-import ru.itmo.gymbro.catalog.model.Gym;
-import ru.itmo.gymbro.catalog.model.GymRequest;
-import ru.itmo.gymbro.catalog.model.RequestStatus;
-import ru.itmo.gymbro.catalog.repository.GymRepository;
-import ru.itmo.gymbro.catalog.repository.GymRequestRepository;
+import ru.itmo.gymbro.catalog.domain.Gym;
+import ru.itmo.gymbro.catalog.domain.GymRequest;
+import ru.itmo.gymbro.catalog.domain.RequestStatus;
+import ru.itmo.gymbro.catalog.application.port.out.GymStore;
+import ru.itmo.gymbro.catalog.application.port.out.GymRequestStore;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
@@ -28,8 +28,8 @@ import static org.mockito.Mockito.when;
 
 class GymRequestServiceTest {
 
-    private final GymRequestRepository requests = mock(GymRequestRepository.class);
-    private final GymRepository gyms = mock(GymRepository.class);
+    private final GymRequestStore requests = mock(GymRequestStore.class);
+    private final GymStore gyms = mock(GymStore.class);
     private final CurrentUserAccess access = mock(CurrentUserAccess.class);
     private final TransactionalOperator transaction = mock(TransactionalOperator.class);
     private final EventPublisher events = mock(EventPublisher.class);
@@ -105,7 +105,8 @@ class GymRequestServiceTest {
     @Test
     void approvalChecksAdminFirstThenCreatesGymAndSavesDecisionInsideTransaction() {
         when(access.requireAdmin()).thenReturn(Mono.just(10L));
-        GymRequest request = GymRequest.submit(7L, "Gym", "City", "Address");
+        GymRequest request = new GymRequest(1L, 7L, "Gym", "City", "Address",
+                RequestStatus.PENDING, null, null, null);
         when(requests.findByIdForUpdate(1L)).thenReturn(Mono.just(request));
         when(gyms.existsByCityAndAddress("City", "Address")).thenReturn(Mono.just(false));
         when(gyms.save(any())).thenReturn(Mono.just(new Gym(20L, "Gym", "City", "Address")));

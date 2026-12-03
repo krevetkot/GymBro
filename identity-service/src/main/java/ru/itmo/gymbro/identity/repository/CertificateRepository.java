@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import ru.itmo.gymbro.identity.model.Certificate;
-import ru.itmo.gymbro.identity.model.CertificateStatus;
+import ru.itmo.gymbro.identity.domain.CertificateStatus;
 
 import java.util.Optional;
 

@@ -1,5 +1,8 @@
 package ru.itmo.gymbro.identity.model;
 
+import ru.itmo.gymbro.identity.domain.Role;
+import ru.itmo.gymbro.identity.domain.UserStatus;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -3,8 +3,8 @@ package ru.itmo.gymbro.identity.api;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import reactor.core.publisher.Mono;
-import ru.itmo.gymbro.identity.model.Role;
-import ru.itmo.gymbro.identity.model.User;
+import ru.itmo.gymbro.identity.domain.Role;
+import ru.itmo.gymbro.identity.domain.User;
 
 public interface UserUseCases {
 

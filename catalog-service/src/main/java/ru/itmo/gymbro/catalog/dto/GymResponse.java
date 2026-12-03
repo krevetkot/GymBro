@@ -1,6 +1,6 @@
 package ru.itmo.gymbro.catalog.dto;
 
-import ru.itmo.gymbro.catalog.model.Gym;
+import ru.itmo.gymbro.catalog.domain.Gym;
 
 public record GymResponse(long id, String name, String city, String address) {
 

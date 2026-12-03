@@ -18,11 +18,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import ru.itmo.gymbro.matching.api.MatchingUseCases;
+import ru.itmo.gymbro.matching.application.port.in.MatchingUseCases;
+import ru.itmo.gymbro.matching.application.result.LikeResponse;
+import ru.itmo.gymbro.matching.application.result.MatchResponse;
 import ru.itmo.gymbro.matching.dto.FeedCardResponse;
 import ru.itmo.gymbro.matching.dto.LikeRequest;
-import ru.itmo.gymbro.matching.dto.LikeResponse;
-import ru.itmo.gymbro.matching.dto.MatchResponse;
 import ru.itmo.gymbro.shared.dto.SliceResponse;
 import ru.itmo.gymbro.shared.web.PageResponses;
 

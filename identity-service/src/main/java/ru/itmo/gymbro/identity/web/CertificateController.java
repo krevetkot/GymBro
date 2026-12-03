@@ -23,7 +23,7 @@ import reactor.core.publisher.Mono;
 import ru.itmo.gymbro.identity.api.CertificateUseCases;
 import ru.itmo.gymbro.identity.dto.CertificateResponse;
 import ru.itmo.gymbro.identity.dto.SubmitCertificateRequest;
-import ru.itmo.gymbro.identity.model.CertificateStatus;
+import ru.itmo.gymbro.identity.domain.CertificateStatus;
 import ru.itmo.gymbro.shared.web.PageResponses;
 
 import java.net.URI;

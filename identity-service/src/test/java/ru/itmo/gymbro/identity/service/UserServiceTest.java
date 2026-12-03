@@ -5,10 +5,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.transaction.PlatformTransactionManager;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
-import ru.itmo.gymbro.identity.model.Role;
-import ru.itmo.gymbro.identity.model.User;
-import ru.itmo.gymbro.identity.model.UserStatus;
-import ru.itmo.gymbro.identity.repository.UserRepository;
+import ru.itmo.gymbro.identity.domain.Role;
+import ru.itmo.gymbro.identity.domain.User;
+import ru.itmo.gymbro.identity.domain.UserStatus;
+import ru.itmo.gymbro.identity.application.port.out.UserStore;
+import ru.itmo.gymbro.events.EventPublisher;
 import ru.itmo.gymbro.shared.api.CurrentUserProvider;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
 import ru.itmo.gymbro.shared.api.UnauthorizedException;
@@ -24,9 +25,9 @@ import static org.mockito.Mockito.when;
 class UserServiceTest {
 
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
-    private final UserRepository users = mock(UserRepository.class);
+    private final UserStore users = mock(UserStore.class);
     private final UserService service = new UserService(users, currentUser,
-            new BlockingJpa(mock(PlatformTransactionManager.class)), new BCryptPasswordEncoder());
+            new BlockingJpa(mock(PlatformTransactionManager.class)), new BCryptPasswordEncoder(), mock(EventPublisher.class));
 
     @Test
     void acceptsActiveUserButDoesNotGrantAdminRights() {
@@ -65,7 +66,7 @@ class UserServiceTest {
     private void givenUser(Role role, UserStatus status) {
         when(currentUser.currentUserId()).thenReturn(Mono.just(7L));
         when(users.findByIdAndDeletedFalse(7L)).thenReturn(Optional.of(
-                new User(7L, "user@example.com", "hash", role, status, Instant.now())));
+                new User(7L, "user@example.com", "hash", role, status, Instant.now(), false)));
     }
 }
 

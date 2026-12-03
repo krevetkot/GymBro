@@ -83,6 +83,14 @@ public class FileService implements FileUseCases {
         events.publish(new FileDeleted(EventMetadata.of(2), id, file.ownerId()));
     }
 
+    public void deleteOwnedBy(long ownerId) {
+        for (StoredFile file : metadata.findByOwnerId(ownerId)) {
+            storage.delete(file.id());
+            metadata.delete(file.id());
+            events.publish(new FileDeleted(EventMetadata.of(2), file.id(), ownerId));
+        }
+    }
+
     private static String safeName(String name) {
         if (name == null) throw new IllegalArgumentException("Имя файла обязательно");
         String normalized = name.replace('\\', '/');
