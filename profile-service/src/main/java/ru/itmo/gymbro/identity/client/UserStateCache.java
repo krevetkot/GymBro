@@ -26,7 +26,7 @@ public class UserStateCache {
 
     void remember(UserSnapshot user) { users.putIfAbsent(user.id(), new State(false, user.role())); }
 
-    Set<Long> trainerIds(Set<Long> ids, Function<Set<Long>, Set<Long>> fallback) {
+    public Set<Long> trainerIds(Set<Long> ids, Function<Set<Long>, Set<Long>> fallback) {
         Set<Long> unknown = ids.stream().filter(id -> !users.containsKey(id)).collect(Collectors.toSet());
         if (!unknown.isEmpty()) {
             Set<Long> fetched = fallback.apply(unknown);

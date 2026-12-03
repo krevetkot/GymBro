@@ -32,14 +32,14 @@ public class CatalogSnapshotCache {
         }
     }
 
-    Optional<SportSnapshot> sport(long id) {
+    public Optional<SportSnapshot> sport(long id) {
         Entry<SportSnapshot> entry = sports.get(id);
         if (entry == null) return Optional.empty();
         if (entry.deleted()) throw new NotFoundException("Вид спорта " + id + " не найден");
         return Optional.of(entry.value());
     }
 
-    Optional<GymSnapshot> gym(long id) {
+    public Optional<GymSnapshot> gym(long id) {
         Entry<GymSnapshot> entry = gyms.get(id);
         if (entry == null) return Optional.empty();
         if (entry.deleted()) throw new NotFoundException("Зал " + id + " не найден");
