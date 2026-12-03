@@ -19,6 +19,9 @@ import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 import ru.itmo.gymbro.shared.persistence.BlockingJpa;
+import ru.itmo.gymbro.events.CertificateReviewed;
+import ru.itmo.gymbro.events.EventMetadata;
+import ru.itmo.gymbro.events.EventPublisher;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +33,7 @@ class CertificateService implements CertificateUseCases {
     private final UserRepository users;
     private final CurrentUserAccess access;
     private final BlockingJpa jpa;
+    private final EventPublisher events;
 
     @Override
     public Mono<Certificate> submit(long sportId, String fileUrl) {
@@ -71,7 +75,10 @@ class CertificateService implements CertificateUseCases {
                 author.changeRole(Role.TRAINER);
                 users.save(author);
             }
-            return certificates.save(certificate);
+            Certificate saved = certificates.save(certificate);
+            events.publish(new CertificateReviewed(EventMetadata.of(1), saved.getId(),
+                    saved.getTrainerId(), true));
+            return saved;
         }));
     }
 
@@ -80,7 +87,10 @@ class CertificateService implements CertificateUseCases {
         return access.requireAdmin().flatMap(adminId -> jpa.write(() -> {
             Certificate certificate = pendingForUpdate(certificateId);
             certificate.reject(adminId);
-            return certificates.save(certificate);
+            Certificate saved = certificates.save(certificate);
+            events.publish(new CertificateReviewed(EventMetadata.of(1), saved.getId(),
+                    saved.getTrainerId(), false));
+            return saved;
         }));
     }
 

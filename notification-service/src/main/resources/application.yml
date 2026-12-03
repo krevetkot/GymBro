@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: notification-service
+  profiles:
+    active: dev
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+      - configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate

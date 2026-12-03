@@ -15,6 +15,7 @@ import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
 import ru.itmo.gymbro.shared.api.NotFoundException;
+import ru.itmo.gymbro.events.EventPublisher;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -31,7 +32,8 @@ class GymRequestServiceTest {
     private final GymRepository gyms = mock(GymRepository.class);
     private final CurrentUserAccess access = mock(CurrentUserAccess.class);
     private final TransactionalOperator transaction = mock(TransactionalOperator.class);
-    private final GymRequestService service = new GymRequestService(requests, gyms, access, transaction);
+    private final EventPublisher events = mock(EventPublisher.class);
+    private final GymRequestService service = new GymRequestService(requests, gyms, access, transaction, events);
 
     @BeforeEach
     @SuppressWarnings("unchecked")

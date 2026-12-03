@@ -43,6 +43,10 @@ spring:
                   args:
                     name: matching
                     fallbackUri: forward:/fallback/matching
+            - id: notification-api
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/v1/notifications,/api/v1/notifications/**
             - id: identity-docs
               uri: lb://identity-service
               predicates:
@@ -65,6 +69,12 @@ spring:
               uri: lb://matching-service
               predicates:
                 - Path=/matching/v3/api-docs
+              filters:
+                - StripPrefix=1
+            - id: notification-docs
+              uri: lb://notification-service
+              predicates:
+                - Path=/notification/v3/api-docs
               filters:
                 - StripPrefix=1
 
@@ -98,3 +108,5 @@ springdoc:
         url: /profile/v3/api-docs
       - name: Лента, лайки и мэтчи
         url: /matching/v3/api-docs
+      - name: Уведомления
+        url: /notification/v3/api-docs

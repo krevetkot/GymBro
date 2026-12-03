@@ -119,11 +119,18 @@ flowchart LR
     gateway -->|"/api/v1/sports, gyms, gym-requests"| catalog
     gateway -->|"/api/v1/profiles"| profile
     gateway -->|"/api/v1/feed, likes, matches"| matching
+    gateway -->|"/api/v1/notifications"| notification
 
     identity["identity-service :8082<br/>WebFlux + JPA"] --- identityDb[("identity-db")]
     catalog["catalog-service :8083<br/>WebFlux + R2DBC"] --- catalogDb[("catalog-db")]
     profile["profile-service :8084<br/>MVC + JPA"] --- profileDb[("profile-db")]
     matching["matching-service :8085<br/>MVC + JPA"] --- matchingDb[("matching-db")]
+    notification["notification-service :8086<br/>MVC + JPA"] --- notificationDb[("notification-db")]
+    kafka[("Kafka, 3 брокера")]
+    matching -->|"match-events"| kafka
+    identity -->|"certificate-events"| kafka
+    catalog -->|"gym-request-events"| kafka
+    kafka --> notification
 
     catalog -. Feign .-> identity
     profile -. Feign .-> identity
@@ -141,6 +148,7 @@ flowchart LR
 | `catalog-service` | Виды спорта, залы, заявки на залы | **Reactor + R2DBC** | 8083 |
 | `profile-service` | Анкеты, виды спорта с уровнем и залы в анкете, подбор кандидатов в ленту | Spring MVC + JPA | 8084 |
 | `matching-service` | Лента, лайки, мэтчи | Spring MVC + JPA | 8085 |
+| `notification-service` | Уведомления о мэтчах и решениях по сертификатам и заявкам на залы | Spring MVC + JPA + Kafka | 8086 |
 
 ### Как сервисы общаются
 
@@ -153,6 +161,19 @@ flowchart LR
 - `RemoteCalls` переводит ответы соседа в исключения: 4xx становятся доменными
   исключениями (404 → «не найдено»), а 5xx, таймауты и открытый автомат —
   503 «Сервис временно недоступен».
+- События `MatchCreated`, `CertificateReviewed` и `GymRequestReviewed` уходят в Kafka после
+  успешного завершения транзакции. `notification-service` сохраняет уведомления в своей базе;
+  уникальная пара `(event_id, recipient_id)` защищает от повторной доставки. Топики имеют
+  три партиции, три реплики и `min.insync.replicas=2`; ошибки чтения после повторов уходят в DLT.
+  Пока нет transactional outbox: если брокер недоступен сразу после коммита базы, событие может
+  быть потеряно. Это ограничение нужно устранить перед использованием вне учебного стенда.
+
+### Уведомления
+
+`GET /api/v1/notifications/me?page=0&size=20` возвращает уведомления текущего пользователя
+и общее число в `X-Total-Count`. `POST /api/v1/notifications/{id}/read` отмечает собственное
+уведомление прочитанным; чужой `id` возвращает 404. `GET /api/v1/notifications/stream` открывает
+SSE-поток для текущего пользователя. Все три маршрута требуют Bearer JWT.
 
 ### Circuit Breaker (Resilience4j)
 

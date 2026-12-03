@@ -174,6 +174,21 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${MATCHING_DB_USER:-gymbro_matching} -d ${MATCHING_DB_NAME:-gymbro_matching}"]
       <<: *healthcheck
 
+  notification-db:
+    image: postgres:17-alpine
+    container_name: gymbro-notification-db
+    environment:
+      POSTGRES_DB: ${NOTIFICATION_DB_NAME:-gymbro_notification}
+      POSTGRES_USER: ${NOTIFICATION_DB_USER:-gymbro_notification}
+      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-gymbro_notification}
+    ports:
+      - "${NOTIFICATION_DB_PORT:-5438}:5432"
+    volumes:
+      - notification_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${NOTIFICATION_DB_USER:-gymbro_notification} -d ${NOTIFICATION_DB_NAME:-gymbro_notification}"]
+      <<: *healthcheck
+
   config-server:
     build:
       context: .
@@ -293,6 +308,31 @@ services:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8085/actuator/health | grep -q UP"]
       <<: *healthcheck
 
+  notification-service:
+    build:
+      context: .
+      args:
+        SERVICE: notification-service
+    container_name: gymbro-notification-service
+    depends_on:
+      notification-db:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+      config-server:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      <<: *cloud-env
+      NOTIFICATION_DB_URL: jdbc:postgresql://notification-db:5432/${NOTIFICATION_DB_NAME:-gymbro_notification}
+      NOTIFICATION_DB_USER: ${NOTIFICATION_DB_USER:-gymbro_notification}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-gymbro_notification}
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64:?set JWT_SECRET_BASE64 in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8086/actuator/health | grep -q UP"]
+      <<: *healthcheck
+
   gateway:
     build:
       context: .
@@ -317,3 +357,4 @@ volumes:
   catalog_pgdata:
   profile_pgdata:
   matching_pgdata:
+  notification_pgdata:

@@ -2,7 +2,6 @@ spring:
 
   application:
     name: catalog-service
-
   config:
     import:
       - file:../config-repo/application.yml
@@ -11,6 +10,10 @@ spring:
   cloud:
     config:
       enabled: false
+
+gymbro:
+  events:
+    enabled: false
 
 eureka:
   client:

@@ -23,6 +23,9 @@ import ru.itmo.gymbro.profile.api.FeedCandidates;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.NotFoundException;
+import ru.itmo.gymbro.events.EventMetadata;
+import ru.itmo.gymbro.events.EventPublisher;
+import ru.itmo.gymbro.events.MatchCreated;
 
 import java.util.HashSet;
 import java.util.List;
@@ -41,6 +44,7 @@ class MatchingService implements MatchingUseCases {
     private final ProfileDirectory profiles;
     private final LikeRepository likes;
     private final MatchRepository matches;
+    private final EventPublisher events;
 
     @Override
     public Slice<ProfileSnapshot> nextFeedCards(Pageable pageable) {
@@ -76,7 +80,12 @@ class MatchingService implements MatchingUseCases {
             return LikeResponse.oneSided(saved);
         }
         Match match = matches.findByPair(fromUserId, toUserId)
-                .orElseGet(() -> matches.save(Match.between(fromUserId, toUserId)));
+                .orElseGet(() -> {
+                    Match created = matches.save(Match.between(fromUserId, toUserId));
+                    events.publish(new MatchCreated(EventMetadata.of(1), created.getId(),
+                            created.getUser1Id(), created.getUser2Id()));
+                    return created;
+                });
         return LikeResponse.matched(saved, match);
     }
 

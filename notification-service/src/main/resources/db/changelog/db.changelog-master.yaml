@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: notification-001
+      author: gymbro
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE notifications (
+                id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                event_id UUID NOT NULL,
+                recipient_id BIGINT NOT NULL,
+                kind VARCHAR(40) NOT NULL,
+                subject_id BIGINT NOT NULL,
+                message VARCHAR(300) NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                read_at TIMESTAMPTZ,
+                CONSTRAINT notifications_event_recipient_unique UNIQUE (event_id, recipient_id)
+              );
+              CREATE INDEX notifications_recipient_order_idx
+                ON notifications (recipient_id, created_at DESC, id DESC);
+      rollback:
+        - sql:
+            sql: DROP TABLE notifications

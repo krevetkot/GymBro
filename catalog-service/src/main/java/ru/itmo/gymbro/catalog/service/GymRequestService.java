@@ -13,6 +13,9 @@ import ru.itmo.gymbro.catalog.repository.GymRequestRepository;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.NotFoundException;
+import ru.itmo.gymbro.events.EventMetadata;
+import ru.itmo.gymbro.events.EventPublisher;
+import ru.itmo.gymbro.events.GymRequestReviewed;
 
 import java.util.Set;
 
@@ -24,6 +27,7 @@ class GymRequestService implements GymRequestUseCases {
     private final GymRepository gyms;
     private final CurrentUserAccess access;
     private final TransactionalOperator transaction;
+    private final EventPublisher events;
 
     @Override
     public Mono<GymRequest> submit(String name, String city, String address) {
@@ -48,7 +52,9 @@ class GymRequestService implements GymRequestUseCases {
                             request.approve(adminId, gym.getId());
                             return requests.save(request);
                         }))
-                .as(transaction::transactional));
+                .as(transaction::transactional)
+                .doOnSuccess(saved -> events.publish(new GymRequestReviewed(EventMetadata.of(1),
+                        saved.getId(), saved.getAuthorId(), true))));
     }
 
     @Override
@@ -58,7 +64,9 @@ class GymRequestService implements GymRequestUseCases {
                     request.reject(adminId);
                     return requests.save(request);
                 })
-                .as(transaction::transactional));
+                .as(transaction::transactional)
+                .doOnSuccess(saved -> events.publish(new GymRequestReviewed(EventMetadata.of(1),
+                        saved.getId(), saved.getAuthorId(), false))));
     }
 
     private Mono<GymRequest> pendingRequestForUpdate(long requestId) {
