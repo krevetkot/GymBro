@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: identity-008-certificate-file-ids
+      author: gymbro
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE certificates ADD COLUMN file_id UUID;
+              ALTER TABLE certificates ALTER COLUMN file_url DROP NOT NULL;
+              ALTER TABLE certificates ADD CONSTRAINT certificates_file_reference_check
+                  CHECK ((file_id IS NOT NULL) <> (file_url IS NOT NULL));
+      rollback:
+        - sql:
+            sql: |
+              ALTER TABLE certificates DROP CONSTRAINT certificates_file_reference_check;
+              ALTER TABLE certificates DROP COLUMN file_id;
+              ALTER TABLE certificates ALTER COLUMN file_url SET NOT NULL;

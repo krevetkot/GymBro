@@ -250,7 +250,8 @@ erDiagram
         bigint id PK
         bigint trainer_id FK
         bigint sport_id FK
-        varchar file_url
+        varchar file_url "только старые записи"
+        uuid file_id "новые записи"
         varchar status "PENDING | APPROVED | REJECTED"
         bigint reviewed_by FK
         timestamptz created_at

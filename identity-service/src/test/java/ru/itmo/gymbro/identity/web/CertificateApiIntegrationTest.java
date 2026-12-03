@@ -10,16 +10,24 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.core.publisher.Mono;
 import ru.itmo.gymbro.AbstractIntegrationTest;
+import ru.itmo.gymbro.identity.api.CertificateFileDirectory;
 import ru.itmo.gymbro.identity.dto.TokenResponse;
 import ru.itmo.gymbro.identity.model.CertificateStatus;
 import ru.itmo.gymbro.identity.model.Role;
 import ru.itmo.gymbro.identity.model.User;
 import ru.itmo.gymbro.identity.repository.CertificateRepository;
 import ru.itmo.gymbro.identity.repository.UserRepository;
+import ru.itmo.gymbro.shared.api.ForbiddenException;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
 
 class CertificateApiIntegrationTest extends AbstractIntegrationTest {
 
@@ -32,12 +40,15 @@ class CertificateApiIntegrationTest extends AbstractIntegrationTest {
     private CertificateRepository certificates;
     @Autowired
     private ReactiveJwtDecoder decoder;
+    @MockitoBean
+    private CertificateFileDirectory files;
 
     private String admin;
     private String applicant;
 
     @BeforeEach
     void setUp() {
+        when(files.requireOwnedCertificate(any(UUID.class), anyLong())).thenReturn(Mono.empty());
         admin = token("admin@gymbro.local", "admin12345");
         applicant = createAndLogin("applicant@cert.test");
     }
@@ -50,10 +61,13 @@ class CertificateApiIntegrationTest extends AbstractIntegrationTest {
                 .expectHeader().exists(HttpHeaders.LOCATION)
                 .expectBody()
                 .jsonPath("$.status").isEqualTo("PENDING")
+                .jsonPath("$.fileId").exists()
                 .jsonPath("$.sportId").isEqualTo(3)
                 .jsonPath("$.trainerId").isEqualTo(userId("applicant@cert.test"))
                 .jsonPath("$.reviewedBy").doesNotExist();
         long id = onlyCertificateId();
+        assertThat(certificates.findById(id).orElseThrow().getFileId()).isNotNull();
+        assertThat(certificates.findById(id).orElseThrow().getFileUrl()).isNull();
 
         as(applicant).get().uri(CERTIFICATES + "/me").exchange()
                 .expectStatus().isOk()
@@ -140,6 +154,15 @@ class CertificateApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @DisplayName("Чужой файл нельзя приложить к сертификату")
+    void cannotAttachAnotherUsersFile() {
+        when(files.requireOwnedCertificate(any(UUID.class), anyLong()))
+                .thenReturn(Mono.error(new ForbiddenException("Файл принадлежит другому пользователю")));
+        submit(applicant, 3).expectStatus().isForbidden();
+        assertThat(certificates.count()).isZero();
+    }
+
+    @Test
     @DisplayName("Сертификат заблокированного автора не одобряется — 409, роль не меняется")
     void bannedAuthorIsNotPromoted() {
         submit(applicant, 3).expectStatus().isCreated();
@@ -156,9 +179,9 @@ class CertificateApiIntegrationTest extends AbstractIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "{\"sportId\":3,\"fileUrl\":\"not-a-link\"}",
-            "{\"sportId\":0,\"fileUrl\":\"https://files.test/a.pdf\"}",
-            "{\"fileUrl\":\"https://files.test/a.pdf\"}",
+            "{\"sportId\":3,\"fileId\":\"not-a-uuid\"}",
+            "{\"sportId\":0,\"fileId\":\"a4dbeb0b-9aec-4730-9c2c-c6c6d6d96a6a\"}",
+            "{\"fileId\":\"a4dbeb0b-9aec-4730-9c2c-c6c6d6d96a6a\"}",
             "{\"sportId\":3}"})
     @DisplayName("Некорректный сертификат — 400")
     void validatesSubmission(String body) {
@@ -173,14 +196,15 @@ class CertificateApiIntegrationTest extends AbstractIntegrationTest {
         as(admin).post().uri(CERTIFICATES + "/" + Long.MAX_VALUE + "/approve").exchange().expectStatus().isNotFound();
         as(admin).post().uri(CERTIFICATES + "/" + Long.MAX_VALUE + "/reject").exchange().expectStatus().isNotFound();
         client.post().uri(CERTIFICATES).contentType(MediaType.APPLICATION_JSON)
-                .bodyValue("{\"sportId\":3,\"fileUrl\":\"https://files.test/a.pdf\"}")
+                .bodyValue("{\"sportId\":3,\"fileId\":\"a4dbeb0b-9aec-4730-9c2c-c6c6d6d96a6a\"}")
                 .exchange().expectStatus().isUnauthorized();
         client.get().uri(CERTIFICATES + "/me").exchange().expectStatus().isUnauthorized();
     }
 
     private WebTestClient.ResponseSpec submit(String bearer, long sportId) {
         return as(bearer).post().uri(CERTIFICATES).contentType(MediaType.APPLICATION_JSON)
-                .bodyValue("{\"sportId\":%d,\"fileUrl\":\"https://files.test/diploma-%d.pdf\"}".formatted(sportId, sportId))
+                .bodyValue("{\"sportId\":%d,\"fileId\":\"%s\"}".formatted(sportId,
+                        UUID.nameUUIDFromBytes(("diploma-" + sportId).getBytes())))
                 .exchange();
     }
 

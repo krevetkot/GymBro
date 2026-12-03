@@ -181,7 +181,7 @@ Kafka (3 брокера, несколько топиков, репликация
 | Коммит | Что меняется | Статус |
 |---|---|---|
 | `feat(file): add file service backed by minio` | Новый сервис в структуре Clean Architecture: MinIO в docker-compose, метаданные в Postgres (владелец, тип, размер, назначение). `POST /api/v1/files` (multipart, стриминг WebFlux), `GET /api/v1/files/{id}`, `GET /api/v1/files/{id}/meta`, `DELETE`. Ограничения по размеру и MIME-типу. Публикует `file-events`, при `UserDeleted` удаляет файлы пользователя | не сделано |
-| `feat(identity): attach certificate files by file id` | В сертификатах `fileUrl` заменяется на `fileId`; identity проверяет, что файл принадлежит тренеру, по реплике из `file-events` | не сделано |
+| `feat(identity): attach certificate files by file id` | Новые сертификаты принимают `fileId`; identity перед записью проверяет владельца и назначение файла через file-service. Старые `fileUrl` остаются читаемыми. Синхронный запрос нужен для немедленной проверки после загрузки файла. | сделано |
 
 ## 16. refactor/clean-architecture
 

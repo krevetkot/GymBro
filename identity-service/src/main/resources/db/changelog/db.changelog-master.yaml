@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/modules/03-password-hashes.yaml
   - include:
       file: db/changelog/modules/04-certificates.yaml
+  - include:
+      file: db/changelog/modules/05-certificate-files.yaml

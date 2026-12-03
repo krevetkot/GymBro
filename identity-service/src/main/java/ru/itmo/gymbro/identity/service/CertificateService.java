@@ -7,6 +7,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+import ru.itmo.gymbro.events.CertificateReviewed;
+import ru.itmo.gymbro.events.EventMetadata;
+import ru.itmo.gymbro.events.EventPublisher;
+import ru.itmo.gymbro.identity.api.CertificateFileDirectory;
 import ru.itmo.gymbro.identity.api.CertificateUseCases;
 import ru.itmo.gymbro.identity.model.Certificate;
 import ru.itmo.gymbro.identity.model.CertificateStatus;
@@ -19,9 +23,8 @@ import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 import ru.itmo.gymbro.shared.persistence.BlockingJpa;
-import ru.itmo.gymbro.events.CertificateReviewed;
-import ru.itmo.gymbro.events.EventMetadata;
-import ru.itmo.gymbro.events.EventPublisher;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -34,20 +37,22 @@ class CertificateService implements CertificateUseCases {
     private final CurrentUserAccess access;
     private final BlockingJpa jpa;
     private final EventPublisher events;
+    private final CertificateFileDirectory files;
 
     @Override
-    public Mono<Certificate> submit(long sportId, String fileUrl) {
-        return access.requireActiveUser().flatMap(userId -> jpa.write(() -> {
-            User author = users.findByIdAndDeletedFalse(userId)
-                    .orElseThrow(() -> new NotFoundException("Пользователь " + userId + " не найден"));
-            if (author.isAdmin()) {
-                throw new ForbiddenException("Администратору сертификат тренера не нужен");
-            }
-            if (certificates.existsByTrainerIdAndSportIdAndStatus(userId, sportId, CertificateStatus.PENDING)) {
-                throw new ConflictException("Сертификат по этому виду спорта уже ждёт проверки");
-            }
-            return certificates.save(Certificate.submit(userId, sportId, fileUrl));
-        }));
+    public Mono<Certificate> submit(long sportId, UUID fileId) {
+        return access.requireActiveUser().flatMap(userId -> files.requireOwnedCertificate(fileId, userId)
+                .then(jpa.write(() -> {
+                    User author = users.findByIdAndDeletedFalse(userId)
+                            .orElseThrow(() -> new NotFoundException("Пользователь " + userId + " не найден"));
+                    if (author.isAdmin()) {
+                        throw new ForbiddenException("Администратору сертификат тренера не нужен");
+                    }
+                    if (certificates.existsByTrainerIdAndSportIdAndStatus(userId, sportId, CertificateStatus.PENDING)) {
+                        throw new ConflictException("Сертификат по этому виду спорта уже ждёт проверки");
+                    }
+                    return certificates.save(Certificate.submit(userId, sportId, fileId));
+                })));
     }
 
     @Override

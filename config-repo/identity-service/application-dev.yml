@@ -1,6 +1,10 @@
 server:
   port: ${IDENTITY_PORT:8082}
 
+gymbro:
+  files:
+    url: ${FILE_SERVICE_URL:http://localhost:8087}
+
 spring:
   datasource:
     url: ${IDENTITY_DB_URL:jdbc:postgresql://localhost:${IDENTITY_DB_PORT:5434}/${IDENTITY_DB_NAME:gymbro_identity}}

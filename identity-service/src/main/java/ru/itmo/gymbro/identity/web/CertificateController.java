@@ -51,7 +51,7 @@ class CertificateController {
     @ApiResponse(responseCode = "201", description = "Сертификат отправлен на проверку")
     @ApiResponse(responseCode = "409", description = "Сертификат по этому виду спорта уже ждёт проверки")
     Mono<ResponseEntity<CertificateResponse>> submit(@Valid @RequestBody SubmitCertificateRequest request) {
-        return certificates.submit(request.sportId(), request.fileUrl())
+        return certificates.submit(request.sportId(), request.fileId())
                 .map(CertificateResponse::from)
                 .map(response -> ResponseEntity.created(URI.create("/api/v1/certificates/" + response.id()))
                         .body(response));

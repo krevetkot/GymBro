@@ -17,6 +17,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "certificates")
@@ -34,9 +35,10 @@ public class Certificate {
     @Positive
     private long sportId;
 
-    @NotBlank
     @Size(max = 500)
     private String fileUrl;
+
+    private UUID fileId;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -64,6 +66,19 @@ public class Certificate {
 
     public static Certificate submit(long trainerId, long sportId, String fileUrl) {
         return new Certificate(trainerId, sportId, fileUrl);
+    }
+
+    public static Certificate submit(long trainerId, long sportId, UUID fileId) {
+        if (trainerId <= 0 || sportId <= 0 || fileId == null) {
+            throw new IllegalArgumentException("Нужны пользователь, вид спорта и файл сертификата");
+        }
+        Certificate certificate = new Certificate();
+        certificate.trainerId = trainerId;
+        certificate.sportId = sportId;
+        certificate.fileId = fileId;
+        certificate.status = CertificateStatus.PENDING;
+        certificate.createdAt = Instant.now();
+        return certificate;
     }
 
     public boolean isPending() {
