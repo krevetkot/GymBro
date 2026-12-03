@@ -1,5 +1,7 @@
 package ru.itmo.gymbro.catalog.service;
 
+import ru.itmo.gymbro.events.CatalogItemChanged;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageRequest;
@@ -124,6 +126,7 @@ class GymRequestServiceTest {
         order.verify(transaction).transactional(any(Mono.class));
         order.verify(gyms).save(any());
         order.verify(requests).save(request);
+        verify(events).publish(any(CatalogItemChanged.class));
     }
 
     @Test

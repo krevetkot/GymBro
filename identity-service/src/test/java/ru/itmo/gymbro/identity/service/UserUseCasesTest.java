@@ -10,6 +10,7 @@ import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 import ru.itmo.gymbro.AbstractIntegrationTest;
@@ -18,12 +19,17 @@ import ru.itmo.gymbro.identity.domain.Role;
 import ru.itmo.gymbro.identity.domain.User;
 import ru.itmo.gymbro.identity.domain.UserStatus;
 import ru.itmo.gymbro.identity.repository.UserRepository;
+import ru.itmo.gymbro.events.EventPublisher;
+import ru.itmo.gymbro.events.UserDeleted;
+import ru.itmo.gymbro.events.UserStateChanged;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 
 class UserUseCasesTest extends AbstractIntegrationTest {
 
@@ -36,6 +42,9 @@ class UserUseCasesTest extends AbstractIntegrationTest {
     @Autowired
     private UserRepository repository;
 
+    @MockitoBean
+    private EventPublisher events;
+
     @Test
     @DisplayName("Регистрация создаёт активного пользователя с хэшем пароля")
     void registersUserWithPassword() {
@@ -47,6 +56,7 @@ class UserUseCasesTest extends AbstractIntegrationTest {
         assertThat(stored.getStatus()).isEqualTo(UserStatus.ACTIVE);
         assertThat(stored.getPassword()).isNotEqualTo("secret-password");
         assertThat(passwordEncoder.matches("secret-password", stored.getPassword())).isTrue();
+        verify(events).publish(any(UserStateChanged.class));
     }
 
     @Test
@@ -90,6 +100,7 @@ class UserUseCasesTest extends AbstractIntegrationTest {
         User user = asAdmin(users.register("gone@mail.ru", "secret-password")).block();
 
         StepVerifier.create(asAdmin(users.delete(user.getId()))).verifyComplete();
+        verify(events).publish(any(UserDeleted.class));
 
         StepVerifier.create(asAdmin(users.getById(user.getId()))).verifyError(NotFoundException.class);
         StepVerifier.create(asAdmin(users.delete(user.getId()))).verifyError(NotFoundException.class);

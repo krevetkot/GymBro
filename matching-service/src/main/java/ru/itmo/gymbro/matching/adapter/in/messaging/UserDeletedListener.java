@@ -4,14 +4,23 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import ru.itmo.gymbro.events.Topics;
 import ru.itmo.gymbro.events.UserDeleted;
+import ru.itmo.gymbro.events.IntegrationEvent;
 import ru.itmo.gymbro.matching.application.UserCleanupService;
+import ru.itmo.gymbro.identity.client.UserStateCache;
 
 @Component
 class UserDeletedListener {
     private final UserCleanupService cleanup;
+    private final UserStateCache cache;
 
-    UserDeletedListener(UserCleanupService cleanup) { this.cleanup = cleanup; }
+    UserDeletedListener(UserCleanupService cleanup, UserStateCache cache) {
+        this.cleanup = cleanup;
+        this.cache = cache;
+    }
 
-    @KafkaListener(topics = Topics.USER_EVENTS)
-    void onUserDeleted(UserDeleted event) { cleanup.deleteInvolving(event.userId()); }
+    @KafkaListener(topics = Topics.USER_EVENTS, groupId = "matching-service-user-cleanup")
+    void onUserEvent(IntegrationEvent event) {
+        cache.onUserEvent(event);
+        if (event instanceof UserDeleted deleted) cleanup.deleteInvolving(deleted.userId());
+    }
 }

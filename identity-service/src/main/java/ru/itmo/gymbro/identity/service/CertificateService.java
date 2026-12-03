@@ -10,6 +10,7 @@ import reactor.core.publisher.Mono;
 import ru.itmo.gymbro.events.CertificateReviewed;
 import ru.itmo.gymbro.events.EventMetadata;
 import ru.itmo.gymbro.events.EventPublisher;
+import ru.itmo.gymbro.events.UserStateChanged;
 import ru.itmo.gymbro.identity.api.CertificateFileDirectory;
 import ru.itmo.gymbro.identity.api.CertificateUseCases;
 import ru.itmo.gymbro.identity.domain.Certificate;
@@ -78,7 +79,9 @@ class CertificateService implements CertificateUseCases {
             certificate.approve(adminId);
             if (author.getRole() == Role.USER) {
                 author.changeRole(Role.TRAINER);
-                users.save(author);
+                User promoted = users.save(author);
+                events.publish(new UserStateChanged(EventMetadata.of(1), promoted.getId(),
+                        promoted.isActive(), promoted.isDeleted(), promoted.getRole().name()));
             }
             Certificate saved = certificates.save(certificate);
             events.publish(new CertificateReviewed(EventMetadata.of(1), saved.getId(),

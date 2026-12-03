@@ -8,6 +8,7 @@ import ru.itmo.gymbro.catalog.domain.Sport;
 import ru.itmo.gymbro.catalog.application.port.out.SportStore;
 import ru.itmo.gymbro.events.EventPublisher;
 import ru.itmo.gymbro.events.CatalogItemDeleted;
+import ru.itmo.gymbro.events.CatalogItemChanged;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
@@ -45,11 +46,15 @@ class SportServiceTest {
     @Test
     void trimsFieldsBeforeDuplicateCheckAndSave() {
         when(sports.existsByName("Sport")).thenReturn(Mono.just(false));
-        when(sports.save(any(Sport.class))).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+        when(sports.save(any(Sport.class))).thenAnswer(invocation -> {
+            Sport candidate = invocation.getArgument(0);
+            return Mono.just(new Sport(1L, candidate.getName()));
+        });
 
         StepVerifier.create(service.create(" Sport "))
                 .assertNext(created -> assertThat(created.getName()).isEqualTo("Sport"))
                 .verifyComplete();
+        verify(events).publish(any(CatalogItemChanged.class));
     }
 
     @Test

@@ -9,6 +9,7 @@ import ru.itmo.gymbro.catalog.api.SportUseCases;
 import ru.itmo.gymbro.catalog.domain.Sport;
 import ru.itmo.gymbro.catalog.application.port.out.SportStore;
 import ru.itmo.gymbro.events.CatalogItemDeleted;
+import ru.itmo.gymbro.events.CatalogItemChanged;
 import ru.itmo.gymbro.events.EventMetadata;
 import ru.itmo.gymbro.events.EventPublisher;
 import ru.itmo.gymbro.shared.api.ConflictException;
@@ -32,7 +33,9 @@ class SportService implements SportUseCases {
                 .flatMap(candidate -> sports.existsByName(candidate.getName())
                         .flatMap(exists -> exists
                                 ? Mono.error(new ConflictException("Вид спорта с таким названием уже существует"))
-                                : sports.save(candidate)));
+                                : sports.save(candidate)))
+                .doOnNext(saved -> events.publish(new CatalogItemChanged(EventMetadata.of(1),
+                        CatalogItemDeleted.Kind.SPORT, saved.getId(), saved.getName(), null, null)));
     }
 
     @Override

@@ -18,6 +18,7 @@ import ru.itmo.gymbro.identity.application.port.out.UserStore;
 import ru.itmo.gymbro.events.EventMetadata;
 import ru.itmo.gymbro.events.EventPublisher;
 import ru.itmo.gymbro.events.UserDeleted;
+import ru.itmo.gymbro.events.UserStateChanged;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.CurrentUserProvider;
@@ -44,7 +45,7 @@ class UserService implements UserUseCases, UserDirectory, CurrentUserAccess {
             if (users.existsByEmail(email)) {
                 throw new ConflictException("Пользователь с email " + email + " уже зарегистрирован");
             }
-            return users.save(User.register(email, encodePassword(password), role == null ? Role.USER : role));
+            return publishState(users.save(User.register(email, encodePassword(password), role == null ? Role.USER : role)));
         }));
     }
 
@@ -74,7 +75,7 @@ class UserService implements UserUseCases, UserDirectory, CurrentUserAccess {
             if (newPassword != null) {
                 user.changePassword(encodePassword(newPassword));
             }
-            return users.save(user);
+            return publishState(users.save(user));
         }));
     }
 
@@ -83,7 +84,7 @@ class UserService implements UserUseCases, UserDirectory, CurrentUserAccess {
         return requireOwnerOrAdmin(id).then(jpa.write(() -> {
             User user = findActive(id);
             user.delete();
-            users.save(user);
+            publishState(users.save(user));
             events.publish(new UserDeleted(EventMetadata.of(1), id));
             return true;
         })).then();
@@ -99,7 +100,7 @@ class UserService implements UserUseCases, UserDirectory, CurrentUserAccess {
             return jpa.write(() -> {
                 User user = findActive(id);
                 user.changeRole(role);
-                return users.save(user);
+                return publishState(users.save(user));
             });
         });
     }
@@ -172,5 +173,11 @@ class UserService implements UserUseCases, UserDirectory, CurrentUserAccess {
             throw new IllegalArgumentException("Пароль обязателен");
         }
         return passwordEncoder.encode(password);
+    }
+
+    private User publishState(User user) {
+        events.publish(new UserStateChanged(EventMetadata.of(1), user.getId(), user.isActive(),
+                user.isDeleted(), user.getRole().name()));
+        return user;
     }
 }

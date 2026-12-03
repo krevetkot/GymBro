@@ -16,6 +16,8 @@ import ru.itmo.gymbro.shared.api.NotFoundException;
 import ru.itmo.gymbro.events.EventMetadata;
 import ru.itmo.gymbro.events.EventPublisher;
 import ru.itmo.gymbro.events.GymRequestReviewed;
+import ru.itmo.gymbro.events.CatalogItemChanged;
+import ru.itmo.gymbro.events.CatalogItemDeleted;
 
 import java.util.Set;
 
@@ -53,8 +55,12 @@ class GymRequestService implements GymRequestUseCases {
                             return requests.save(request);
                         }))
                 .as(transaction::transactional)
-                .doOnSuccess(saved -> events.publish(new GymRequestReviewed(EventMetadata.of(1),
-                        saved.getId(), saved.getAuthorId(), true))));
+                .doOnSuccess(saved -> {
+                    events.publish(new GymRequestReviewed(EventMetadata.of(1),
+                            saved.getId(), saved.getAuthorId(), true));
+                    events.publish(new CatalogItemChanged(EventMetadata.of(1), CatalogItemDeleted.Kind.GYM,
+                            saved.getGymId(), saved.getName(), saved.getCity(), saved.getAddress()));
+                }));
     }
 
     @Override

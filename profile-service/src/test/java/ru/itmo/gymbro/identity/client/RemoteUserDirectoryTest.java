@@ -45,6 +45,9 @@ class RemoteUserDirectoryTest extends AbstractIntegrationTest {
     @Autowired
     private RemoteUserDirectory directory;
 
+    @Autowired
+    private UserStateCache cache;
+
     @DynamicPropertySource
     static void identityUrl(DynamicPropertyRegistry registry) {
         registry.add("spring.cloud.openfeign.client.config.identity-service.url", IDENTITY::baseUrl);
@@ -69,6 +72,7 @@ class RemoteUserDirectoryTest extends AbstractIntegrationTest {
 
     @BeforeEach
     void resetStubs() {
+        cache.clear();
         breakers.getAllCircuitBreakers().forEach(CircuitBreaker::reset);
         IDENTITY.resetAll();
     }

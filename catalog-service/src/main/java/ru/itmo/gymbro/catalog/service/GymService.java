@@ -9,6 +9,7 @@ import ru.itmo.gymbro.catalog.api.GymUseCases;
 import ru.itmo.gymbro.catalog.domain.Gym;
 import ru.itmo.gymbro.catalog.application.port.out.GymStore;
 import ru.itmo.gymbro.events.CatalogItemDeleted;
+import ru.itmo.gymbro.events.CatalogItemChanged;
 import ru.itmo.gymbro.events.EventMetadata;
 import ru.itmo.gymbro.events.EventPublisher;
 import ru.itmo.gymbro.shared.api.ConflictException;
@@ -29,7 +30,8 @@ class GymService implements GymUseCases {
     public Mono<Gym> create(String name, String city, String address) {
         return access.requireAdmin()
                 .then(Mono.fromCallable(() -> Gym.of(name, city, address)))
-                .flatMap(candidate -> requireAddressIsFree(candidate).then(Mono.defer(() -> gyms.save(candidate))));
+                .flatMap(candidate -> requireAddressIsFree(candidate).then(Mono.defer(() -> gyms.save(candidate))))
+                .doOnNext(this::publishChanged);
     }
 
     @Override
@@ -57,7 +59,8 @@ class GymService implements GymUseCases {
                         existing.relocate(candidate.getCity(), candidate.getAddress());
                         return gyms.save(existing);
                     }));
-                }));
+                }))
+                .doOnNext(this::publishChanged);
     }
 
     @Override
@@ -74,5 +77,10 @@ class GymService implements GymUseCases {
                 .flatMap(exists -> exists
                         ? Mono.error(new ConflictException("Зал по этому адресу уже существует"))
                         : Mono.empty());
+    }
+
+    private void publishChanged(Gym gym) {
+        events.publish(new CatalogItemChanged(EventMetadata.of(1), CatalogItemDeleted.Kind.GYM,
+                gym.getId(), gym.getName(), gym.getCity(), gym.getAddress()));
     }
 }

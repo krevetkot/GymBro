@@ -16,10 +16,13 @@ class RemoteUserDirectory implements UserDirectory {
     private static final String SERVICE = "пользователей";
 
     private final IdentityClient client;
+    private final UserStateCache cache;
 
     @Override
     public UserSnapshot getSnapshot(long id) {
-        return call(SERVICE, "Пользователь " + id + " не найден", () -> client.getSnapshot(id));
+        UserSnapshot snapshot = call(SERVICE, "Пользователь " + id + " не найден", () -> client.getSnapshot(id));
+        cache.remember(snapshot);
+        return snapshot;
     }
 
     @Override
@@ -27,6 +30,7 @@ class RemoteUserDirectory implements UserDirectory {
         if (ids.isEmpty()) {
             return Set.of();
         }
-        return call(SERVICE, "Список тренеров не найден", () -> client.trainerIds(ids));
+        return cache.trainerIds(ids, missing -> call(SERVICE, "Список тренеров не найден",
+                () -> client.trainerIds(missing)));
     }
 }

@@ -7,6 +7,7 @@ import ru.itmo.gymbro.catalog.domain.Gym;
 import ru.itmo.gymbro.catalog.application.port.out.GymStore;
 import ru.itmo.gymbro.events.EventPublisher;
 import ru.itmo.gymbro.events.CatalogItemDeleted;
+import ru.itmo.gymbro.events.CatalogItemChanged;
 import ru.itmo.gymbro.shared.api.ConflictException;
 import ru.itmo.gymbro.shared.api.CurrentUserAccess;
 import ru.itmo.gymbro.shared.api.ForbiddenException;
@@ -41,7 +42,10 @@ class GymServiceTest {
     void trimsFieldsBeforeDuplicateCheckAndSave() {
         when(access.requireAdmin()).thenReturn(Mono.just(10L));
         when(gyms.existsByCityAndAddress("City", "Address")).thenReturn(Mono.just(false));
-        when(gyms.save(any(Gym.class))).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+        when(gyms.save(any(Gym.class))).thenAnswer(invocation -> {
+            Gym candidate = invocation.getArgument(0);
+            return Mono.just(new Gym(1L, candidate.getName(), candidate.getCity(), candidate.getAddress()));
+        });
 
         StepVerifier.create(service.create(" Gym ", " City ", " Address "))
                 .assertNext(created -> {
@@ -50,6 +54,7 @@ class GymServiceTest {
                     assertThat(created.getAddress()).isEqualTo("Address");
                 })
                 .verifyComplete();
+        verify(events).publish(any(CatalogItemChanged.class));
     }
 
     @Test

@@ -14,6 +14,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import ru.itmo.gymbro.AbstractIntegrationTest;
 import ru.itmo.gymbro.catalog.api.GymSnapshot;
 import ru.itmo.gymbro.catalog.api.SportSnapshot;
+import ru.itmo.gymbro.events.CatalogItemChanged;
+import ru.itmo.gymbro.events.CatalogItemDeleted;
+import ru.itmo.gymbro.events.EventMetadata;
 import ru.itmo.gymbro.shared.api.DependencyUnavailableException;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 
@@ -43,6 +46,9 @@ class RemoteCatalogDirectoryTest extends AbstractIntegrationTest {
     @Autowired
     private RemoteCatalogDirectory directory;
 
+    @Autowired
+    private CatalogSnapshotCache cache;
+
     @DynamicPropertySource
     static void catalogUrl(DynamicPropertyRegistry registry) {
         registry.add("spring.cloud.openfeign.client.config.catalog-service.url", CATALOG::baseUrl);
@@ -66,6 +72,7 @@ class RemoteCatalogDirectoryTest extends AbstractIntegrationTest {
 
     @BeforeEach
     void resetStubs() {
+        cache.clear();
         breakers.getAllCircuitBreakers().forEach(CircuitBreaker::reset);
         CATALOG.resetAll();
     }
@@ -83,6 +90,15 @@ class RemoteCatalogDirectoryTest extends AbstractIntegrationTest {
                 .willReturn(okJson("{\"id\":3,\"name\":\"Бег\"}")));
 
         assertThat(directory.getSport(3)).isEqualTo(new SportSnapshot(3, "Бег"));
+    }
+
+    @Test
+    void consumesCatalogSnapshotWithoutRemoteRequest() {
+        cache.onCatalogEvent(new CatalogItemChanged(EventMetadata.of(1), CatalogItemDeleted.Kind.SPORT,
+                9, "Плавание", null, null));
+
+        assertThat(directory.getSport(9)).isEqualTo(new SportSnapshot(9, "Плавание"));
+        CATALOG.verify(0, getRequestedFor(urlEqualTo("/internal/v1/catalog/sports/9")));
     }
 
     @Test
