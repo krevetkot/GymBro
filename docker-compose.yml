@@ -9,9 +9,6 @@ x-cloud-env: &cloud-env
   SQL_LOG_LEVEL: ${SQL_LOG_LEVEL:-INFO}
   KAFKA_BOOTSTRAP_SERVERS: kafka-1:19092,kafka-2:19092,kafka-3:19092
 
-# Три узла KRaft: каждый одновременно брокер и контроллер, кворум из трёх голосов.
-# Внутри сети compose брокеры доступны по INTERNAL (kafka-N:19092), с хоста — по EXTERNAL
-# (localhost:2909N). Автосоздание топиков выключено: топики создаёт kafka-init.
 x-kafka-env: &kafka-env
   CLUSTER_ID: ${KAFKA_CLUSTER_ID:-5L6g3nShT-eMCtK--X86sw}
   KAFKA_PROCESS_ROLES: broker,controller
@@ -75,8 +72,6 @@ services:
       - kafka_3_data:/var/lib/kafka/data
     healthcheck: *kafka-healthcheck
 
-  # Создаёт топики и их DLT: 3 партиции, по реплике на каждом брокере, запись подтверждается
-  # минимум двумя репликами (вместе с acks=all у продюсера переживает падение одного брокера).
   kafka-init:
     image: apache/kafka:4.1.0
     container_name: gymbro-kafka-init

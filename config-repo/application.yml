@@ -18,12 +18,9 @@ spring:
             connectTimeout: 2000
             readTimeout: 3000
 
-  # Kafka: три брокера, см. docker-compose. Сервисы без зависимости на Kafka эти ключи игнорируют.
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092,localhost:29093,localhost:29094}
     producer:
-      # Запись подтверждена, когда её приняли все реплики из ISR (не меньше min.insync.replicas = 2);
-      # идемпотентность убирает дубли при повторной отправке.
       acks: all
       retries: 10
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -36,7 +33,6 @@ spring:
       group-id: ${spring.application.name}
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      # ErrorHandlingDeserializer не роняет потребителя на битом сообщении, а отдаёт его в DLT
       value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       properties:
         spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
@@ -50,7 +46,6 @@ eureka:
   instance:
     prefer-ip-address: true
 
-# Общий ключ подписи JWT: токен выдаёт identity-service, проверяет каждый сервис.
 gymbro:
   jwt:
     secret: ${JWT_SECRET_BASE64}

@@ -76,7 +76,6 @@ class FileController {
             long id = Long.parseLong(jwt.getToken().getSubject());
             if (id > 0) return id;
         } catch (NumberFormatException ignored) {
-            // Rejected below.
         }
         throw new IllegalArgumentException("Некорректный субъект токена");
     }

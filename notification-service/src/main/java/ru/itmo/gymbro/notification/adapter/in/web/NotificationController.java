@@ -49,7 +49,6 @@ class NotificationController {
             long id = Long.parseLong(jwt.getToken().getSubject());
             if (id > 0) return id;
         } catch (NumberFormatException ignored) {
-            // A malformed subject is rejected below.
         }
         throw new IllegalArgumentException("Некорректный субъект токена");
     }

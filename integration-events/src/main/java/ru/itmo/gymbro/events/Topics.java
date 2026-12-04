@@ -1,9 +1,5 @@
 package ru.itmo.gymbro.events;
 
-/**
- * Имена топиков. Создаёт их kafka-init в docker-compose: 3 партиции, replication-factor 3,
- * min.insync.replicas 2. У каждого топика есть пара с суффиксом {@link #DEAD_LETTER_SUFFIX}.
- */
 public final class Topics {
 
     public static final String USER_EVENTS = "user-events";

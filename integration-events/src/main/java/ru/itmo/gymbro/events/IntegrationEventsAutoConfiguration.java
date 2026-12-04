@@ -12,11 +12,6 @@ import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.util.backoff.FixedBackOff;
 
-/**
- * Обработка ошибок потребителей: три повтора с паузой в секунду, затем сообщение уходит
- * в {@code <topic>.DLT} в ту же партицию. Сообщения, которые не удалось десериализовать,
- * отправляются в DLT сразу.
- */
 @AutoConfiguration(after = KafkaAutoConfiguration.class)
 public class IntegrationEventsAutoConfiguration {
 

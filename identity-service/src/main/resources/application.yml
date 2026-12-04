@@ -4,7 +4,6 @@ spring:
   profiles:
     active: dev
   config:
-    # .env нужен при запуске из IDE; в Docker его нет, значения передаёт docker-compose
     import:
       - optional:file:.env[.properties]
       - optional:file:../.env[.properties]
