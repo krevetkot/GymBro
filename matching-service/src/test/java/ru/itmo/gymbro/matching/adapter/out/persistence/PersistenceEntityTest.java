@@ -2,8 +2,6 @@ package ru.itmo.gymbro.matching.adapter.out.persistence;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import ru.itmo.gymbro.matching.adapter.out.persistence.LikeEntity;
-import ru.itmo.gymbro.matching.adapter.out.persistence.MatchEntity;
 
 import java.time.Instant;
 

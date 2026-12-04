@@ -1,9 +1,9 @@
 package ru.itmo.gymbro;
 
 import reactor.core.publisher.Mono;
-import ru.itmo.gymbro.identity.api.Role;
-import ru.itmo.gymbro.identity.api.UserDirectory;
-import ru.itmo.gymbro.identity.api.UserSnapshot;
+import ru.itmo.gymbro.catalog.application.port.out.Role;
+import ru.itmo.gymbro.catalog.application.port.out.UserDirectory;
+import ru.itmo.gymbro.catalog.application.port.out.UserSnapshot;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 
 import java.util.Map;

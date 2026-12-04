@@ -2,8 +2,8 @@ package ru.itmo.gymbro.identity.application.port.out;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import ru.itmo.gymbro.identity.domain.User;
 import ru.itmo.gymbro.identity.domain.Role;
+import ru.itmo.gymbro.identity.domain.User;
 
 import java.util.Collection;
 import java.util.List;

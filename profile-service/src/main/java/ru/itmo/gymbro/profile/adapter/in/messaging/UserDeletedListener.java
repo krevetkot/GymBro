@@ -2,11 +2,11 @@ package ru.itmo.gymbro.profile.adapter.in.messaging;
 
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
+import ru.itmo.gymbro.events.IntegrationEvent;
 import ru.itmo.gymbro.events.Topics;
 import ru.itmo.gymbro.events.UserDeleted;
-import ru.itmo.gymbro.events.IntegrationEvent;
+import ru.itmo.gymbro.profile.adapter.out.client.UserStateCache;
 import ru.itmo.gymbro.profile.application.UserCleanupService;
-import ru.itmo.gymbro.identity.client.UserStateCache;
 
 @Component
 class UserDeletedListener {

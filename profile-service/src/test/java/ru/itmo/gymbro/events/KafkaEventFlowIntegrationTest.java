@@ -16,8 +16,8 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.utility.DockerImageName;
 import ru.itmo.gymbro.AbstractIntegrationTest;
-import ru.itmo.gymbro.catalog.client.CatalogSnapshotCache;
-import ru.itmo.gymbro.identity.client.UserStateCache;
+import ru.itmo.gymbro.profile.adapter.out.client.CatalogSnapshotCache;
+import ru.itmo.gymbro.profile.adapter.out.client.UserStateCache;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 
 import static org.assertj.core.api.Assertions.assertThat;

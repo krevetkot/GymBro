@@ -197,6 +197,7 @@ Kafka (3 брокера, несколько топиков, репликация
 | `refactor(catalog): restructure into clean architecture layers` | Доменная модель отдельно от R2DBC, порты хранения, R2DBC-адаптеры и ArchUnit-правила | сделано |
 | `refactor(profile): restructure into clean architecture layers` | Доменная модель отдельно от JPA, порты хранения, JPA-адаптер и ArchUnit-правила | сделано |
 | `refactor(matching): restructure into clean architecture layers` | Домен лайков и мэтчей без JPA; сценарии через входной и выходные порты; JPA-сущности и репозитории в `adapter.out.persistence`; правила зависимостей в ArchUnit | сделано |
+| `refactor: align package layout of all services` | identity, catalog, profile и matching разложены по тем же папкам, что notification и file; классы таблиц названы `XxxEntity`; выдача токена за портом `TokenIssuer` | сделано |
 
 ## 17. test/lab4
 

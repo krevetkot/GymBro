@@ -1,8 +1,8 @@
 package ru.itmo.gymbro;
 
-import ru.itmo.gymbro.profile.api.FeedCandidates;
-import ru.itmo.gymbro.profile.api.ProfileDirectory;
-import ru.itmo.gymbro.profile.api.ProfileSnapshot;
+import ru.itmo.gymbro.matching.application.port.out.FeedCandidates;
+import ru.itmo.gymbro.matching.application.port.out.ProfileDirectory;
+import ru.itmo.gymbro.matching.application.port.out.ProfileSnapshot;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 
 import java.util.List;

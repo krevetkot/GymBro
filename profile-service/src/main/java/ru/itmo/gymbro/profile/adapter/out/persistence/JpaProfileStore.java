@@ -10,8 +10,9 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import ru.itmo.gymbro.profile.application.port.out.ProfileStore;
+import ru.itmo.gymbro.profile.domain.UserGym;
 import ru.itmo.gymbro.profile.domain.UserProfile;
-import ru.itmo.gymbro.profile.repository.UserProfileRepository;
+import ru.itmo.gymbro.profile.domain.UserSport;
 
 @Repository
 @RequiredArgsConstructor
@@ -30,9 +31,9 @@ class JpaProfileStore implements ProfileStore {
 
     @Override
     public UserProfile save(UserProfile profile) {
-        ru.itmo.gymbro.profile.model.UserProfile entity;
+        UserProfileEntity entity;
         if (profile.getId() == null) {
-            entity = new ru.itmo.gymbro.profile.model.UserProfile(null, profile.getUserId(),
+            entity = new UserProfileEntity(null, profile.getUserId(),
                     profile.getName(), profile.getBirthDate(), profile.getAbout(),
                     sportsToEntities(profile), gymsToEntities(profile), profile.getUpdatedAt());
         } else {
@@ -61,28 +62,28 @@ class JpaProfileStore implements ProfileStore {
     @Override public void removeSportReferences(long sportId) { repository.removeSportReferences(sportId); }
     @Override public void removeGymReferences(long gymId) { repository.removeGymReferences(gymId); }
 
-    private static UserProfile toDomain(ru.itmo.gymbro.profile.model.UserProfile entity) {
-        Set<ru.itmo.gymbro.profile.domain.UserSport> sports = entity.getSports().stream()
-                .map(sport -> new ru.itmo.gymbro.profile.domain.UserSport(sport.getId(), sport.getSportId(),
-                        ru.itmo.gymbro.profile.domain.SportLevel.valueOf(sport.getLevel().name())))
+    private static UserProfile toDomain(UserProfileEntity entity) {
+        Set<UserSport> sports = entity.getSports().stream()
+                .map(sport -> new UserSport(sport.getId(), sport.getSportId(),
+                        sport.getLevel()))
                 .collect(Collectors.toSet());
-        Set<ru.itmo.gymbro.profile.domain.UserGym> gyms = entity.getGyms().stream()
-                .map(gym -> new ru.itmo.gymbro.profile.domain.UserGym(gym.getId(), gym.getGymId()))
+        Set<UserGym> gyms = entity.getGyms().stream()
+                .map(gym -> new UserGym(gym.getId(), gym.getGymId()))
                 .collect(Collectors.toSet());
         return new UserProfile(entity.getId(), entity.getUserId(), entity.getName(), entity.getBirthDate(),
                 entity.getAbout(), sports, gyms, entity.getUpdatedAt(), entity.getHourlyRate());
     }
 
-    private static Set<ru.itmo.gymbro.profile.model.UserSport> sportsToEntities(UserProfile profile) {
+    private static Set<UserSportEntity> sportsToEntities(UserProfile profile) {
         return profile.getSports().stream()
-                .map(sport -> new ru.itmo.gymbro.profile.model.UserSport(sport.getId(), sport.getSportId(),
-                        ru.itmo.gymbro.profile.model.SportLevel.valueOf(sport.getLevel().name())))
+                .map(sport -> new UserSportEntity(sport.getId(), sport.getSportId(),
+                        sport.getLevel()))
                 .collect(Collectors.toSet());
     }
 
-    private static Set<ru.itmo.gymbro.profile.model.UserGym> gymsToEntities(UserProfile profile) {
+    private static Set<UserGymEntity> gymsToEntities(UserProfile profile) {
         return profile.getGyms().stream()
-                .map(gym -> new ru.itmo.gymbro.profile.model.UserGym(gym.getId(), gym.getGymId()))
+                .map(gym -> new UserGymEntity(gym.getId(), gym.getGymId()))
                 .collect(Collectors.toSet());
     }
 }

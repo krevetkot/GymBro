@@ -1,8 +1,8 @@
 package ru.itmo.gymbro;
 
-import ru.itmo.gymbro.catalog.api.CatalogDirectory;
-import ru.itmo.gymbro.catalog.api.GymSnapshot;
-import ru.itmo.gymbro.catalog.api.SportSnapshot;
+import ru.itmo.gymbro.profile.application.port.out.CatalogDirectory;
+import ru.itmo.gymbro.profile.application.port.out.GymSnapshot;
+import ru.itmo.gymbro.profile.application.port.out.SportSnapshot;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 
 import java.util.Map;

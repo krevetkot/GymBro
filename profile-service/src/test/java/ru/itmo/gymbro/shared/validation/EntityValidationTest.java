@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import ru.itmo.gymbro.AbstractIntegrationTest;
-import ru.itmo.gymbro.profile.model.UserProfile;
-import ru.itmo.gymbro.profile.repository.UserProfileRepository;
+import ru.itmo.gymbro.profile.adapter.out.persistence.UserProfileEntity;
+import ru.itmo.gymbro.profile.adapter.out.persistence.UserProfileRepository;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -28,7 +28,7 @@ class EntityValidationTest extends AbstractIntegrationTest {
     @DisplayName("Анкета с именем длиннее колонки не сохраняется")
     void rejectsTooLongProfileName() {
         long userId = testUsers.active();
-        UserProfile profile = UserProfile.create(userId, "я".repeat(101), LocalDate.of(2000, 1, 1), null);
+        UserProfileEntity profile = UserProfileEntity.create(userId, "я".repeat(101), LocalDate.of(2000, 1, 1), null);
 
         assertThatThrownBy(() -> profiles.save(profile))
                 .isInstanceOfSatisfying(ConstraintViolationException.class,

@@ -3,9 +3,7 @@ package ru.itmo.gymbro.matching.application.port.in;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
-import ru.itmo.gymbro.matching.application.result.LikeResponse;
-import ru.itmo.gymbro.matching.application.result.MatchResponse;
-import ru.itmo.gymbro.profile.api.ProfileSnapshot;
+import ru.itmo.gymbro.matching.application.port.out.ProfileSnapshot;
 
 public interface MatchingUseCases {
 

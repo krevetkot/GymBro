@@ -1,8 +1,8 @@
 package ru.itmo.gymbro;
 
-import ru.itmo.gymbro.identity.api.Role;
-import ru.itmo.gymbro.identity.api.UserDirectory;
-import ru.itmo.gymbro.identity.api.UserSnapshot;
+import ru.itmo.gymbro.profile.application.port.out.Role;
+import ru.itmo.gymbro.profile.application.port.out.UserDirectory;
+import ru.itmo.gymbro.profile.application.port.out.UserSnapshot;
 import ru.itmo.gymbro.shared.api.DependencyUnavailableException;
 import ru.itmo.gymbro.shared.api.NotFoundException;
 

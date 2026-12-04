@@ -3,7 +3,7 @@ package ru.itmo.gymbro;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import reactivefeign.spring.config.EnableReactiveFeignClients;
-import ru.itmo.gymbro.identity.client.IdentityClient;
+import ru.itmo.gymbro.catalog.adapter.out.client.IdentityClient;
 
 @SpringBootApplication
 @EnableReactiveFeignClients(clients = {IdentityClient.class})

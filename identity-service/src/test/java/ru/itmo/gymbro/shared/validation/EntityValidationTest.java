@@ -6,8 +6,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import ru.itmo.gymbro.AbstractIntegrationTest;
-import ru.itmo.gymbro.identity.model.User;
-import ru.itmo.gymbro.identity.repository.UserRepository;
+import ru.itmo.gymbro.identity.adapter.out.persistence.UserEntity;
+import ru.itmo.gymbro.identity.adapter.out.persistence.UserRepository;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ class EntityValidationTest extends AbstractIntegrationTest {
     @Test
     @DisplayName("Пользователь с некорректным email не сохраняется")
     void rejectsMalformedEmail() {
-        User user = User.register("not-an-email", "hash");
+        UserEntity user = UserEntity.register("not-an-email", "hash");
 
         assertThatThrownBy(() -> users.save(user))
                 .isInstanceOfSatisfying(ConstraintViolationException.class,

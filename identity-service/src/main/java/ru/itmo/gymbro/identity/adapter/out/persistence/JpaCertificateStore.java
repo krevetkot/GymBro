@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 import ru.itmo.gymbro.identity.application.port.out.CertificateStore;
 import ru.itmo.gymbro.identity.domain.Certificate;
 import ru.itmo.gymbro.identity.domain.CertificateStatus;
-import ru.itmo.gymbro.identity.repository.CertificateRepository;
 
 import java.util.Optional;
 
@@ -31,11 +30,11 @@ public class JpaCertificateStore implements CertificateStore {
     }
 
     @Override public Certificate save(Certificate certificate) {
-        ru.itmo.gymbro.identity.model.Certificate entity;
+        CertificateEntity entity;
         if (certificate.getId() == null) {
             entity = certificate.getFileId() != null
-                    ? ru.itmo.gymbro.identity.model.Certificate.submit(certificate.getTrainerId(), certificate.getSportId(), certificate.getFileId())
-                    : ru.itmo.gymbro.identity.model.Certificate.submit(certificate.getTrainerId(), certificate.getSportId(), certificate.getFileUrl());
+                    ? CertificateEntity.submit(certificate.getTrainerId(), certificate.getSportId(), certificate.getFileId())
+                    : CertificateEntity.submit(certificate.getTrainerId(), certificate.getSportId(), certificate.getFileUrl());
         } else {
             entity = repository.findById(certificate.getId()).orElseThrow();
             if (certificate.getStatus() == CertificateStatus.APPROVED) entity.approve(certificate.getReviewedBy());
@@ -44,7 +43,7 @@ public class JpaCertificateStore implements CertificateStore {
         return toDomain(repository.save(entity));
     }
 
-    private static Certificate toDomain(ru.itmo.gymbro.identity.model.Certificate entity) {
+    private static Certificate toDomain(CertificateEntity entity) {
         return new Certificate(entity.getId(), entity.getTrainerId(), entity.getSportId(),
                 entity.getFileUrl(), entity.getFileId(), entity.getStatus(), entity.getReviewedBy(), entity.getCreatedAt());
     }

@@ -12,19 +12,18 @@ class ArchitectureTest {
             .importPackages("ru.itmo.gymbro.identity");
 
     @Test
-    void domainHasNoFrameworkOrPersistenceDependencies() {
+    void domainDoesNotDependOnFrameworksOrOuterLayers() {
         noClasses().that().resideInAPackage("..identity.domain..")
                 .should().dependOnClassesThat().resideInAnyPackage(
-                        "jakarta..", "org.springframework..", "..identity.model..",
-                        "..identity.repository..", "..identity.adapter..")
+                        "jakarta..", "org.springframework..",
+                        "..identity.application..", "..identity.adapter..", "..identity.config..")
                 .check(classes);
     }
 
     @Test
-    void useCasesDependOnPortsRatherThanJpa() {
-        noClasses().that().resideInAPackage("..identity.service..")
-                .should().dependOnClassesThat().resideInAnyPackage(
-                        "..identity.repository..", "..identity.adapter..")
+    void applicationDoesNotDependOnAdapters() {
+        noClasses().that().resideInAPackage("..identity.application..")
+                .should().dependOnClassesThat().resideInAnyPackage("..identity.adapter..", "..identity.config..")
                 .check(classes);
     }
 }

@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import reactor.test.StepVerifier;
 import ru.itmo.gymbro.AbstractIntegrationTest;
-import ru.itmo.gymbro.catalog.model.Sport;
-import ru.itmo.gymbro.catalog.repository.SportRepository;
+import ru.itmo.gymbro.catalog.adapter.out.persistence.SportEntity;
+import ru.itmo.gymbro.catalog.adapter.out.persistence.SportRepository;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ class EntityValidationTest extends AbstractIntegrationTest {
     @Test
     @DisplayName("Вид спорта с названием длиннее колонки не сохраняется")
     void rejectsTooLongSportName() {
-        Sport sport = Sport.of("х".repeat(101));
+        SportEntity sport = SportEntity.of("х".repeat(101));
 
         StepVerifier.create(sports.save(sport))
                 .expectErrorSatisfies(error -> assertThat(error)

@@ -5,8 +5,8 @@ import org.springframework.stereotype.Component;
 import ru.itmo.gymbro.events.CatalogItemDeleted;
 import ru.itmo.gymbro.events.IntegrationEvent;
 import ru.itmo.gymbro.events.Topics;
+import ru.itmo.gymbro.profile.adapter.out.client.CatalogSnapshotCache;
 import ru.itmo.gymbro.profile.application.UserCleanupService;
-import ru.itmo.gymbro.catalog.client.CatalogSnapshotCache;
 
 @Component
 class CatalogItemDeletedListener {

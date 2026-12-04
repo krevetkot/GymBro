@@ -5,10 +5,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import ru.itmo.gymbro.identity.application.port.out.UserStore;
-import ru.itmo.gymbro.identity.domain.User;
 import ru.itmo.gymbro.identity.domain.Role;
+import ru.itmo.gymbro.identity.domain.User;
 import ru.itmo.gymbro.identity.domain.UserStatus;
-import ru.itmo.gymbro.identity.repository.UserRepository;
 
 import java.util.Collection;
 import java.util.List;
@@ -35,8 +34,8 @@ public class JpaUserStore implements UserStore {
     @Override public List<Long> findActiveIds(Collection<Long> ids) { return repository.findActiveIds(ids); }
 
     @Override public User save(User user) {
-        ru.itmo.gymbro.identity.model.User entity = user.getId() == null
-                ? new ru.itmo.gymbro.identity.model.User(null, user.getEmail(), user.getPassword(),
+        UserEntity entity = user.getId() == null
+                ? new UserEntity(null, user.getEmail(), user.getPassword(),
                     user.getRole(), user.getStatus(), user.getCreatedAt())
                 : repository.findById(user.getId()).orElseThrow();
         if (user.getId() != null) {
@@ -49,7 +48,7 @@ public class JpaUserStore implements UserStore {
         return toDomain(repository.save(entity));
     }
 
-    private static User toDomain(ru.itmo.gymbro.identity.model.User entity) {
+    private static User toDomain(UserEntity entity) {
         return new User(entity.getId(), entity.getEmail(), entity.getPassword(), entity.getRole(),
                 entity.getStatus(), entity.getCreatedAt(), entity.isDeleted());
     }
